@@ -26,11 +26,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $defaultRoute = $request->user()?->isStaff()
-            ? route('filament.admin.pages.dashboard')
-            : route('home');
-
-        return redirect()->intended($defaultRoute);
+        return redirect()->intended(route('home'));
     }
 
     public function destroy(Request $request): RedirectResponse

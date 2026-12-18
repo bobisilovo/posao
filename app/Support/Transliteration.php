@@ -24,6 +24,11 @@ class Transliteration
             : static::toLatin($value);
     }
 
+    public static function canonical(?string $value): ?string
+    {
+        return $value === null ? null : static::toLatin($value);
+    }
+
     /**
      * Convert Serbian Latin text to Serbian Cyrillic.
      */

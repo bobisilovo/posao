@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class PasswordResetLinkController extends Controller
 {
@@ -31,12 +31,9 @@ class PasswordResetLinkController extends Controller
             'email' => Str::lower(trim((string) $request->input('email'))),
         ]);
 
-        if ($status !== Password::RESET_LINK_SENT) {
-            throw ValidationException::withMessages([
-                'email' => __($status),
-            ]);
-        }
+        // The response stays generic so account existence cannot be enumerated.
+        Log::info('Password reset requested.', ['status' => $status]);
 
-        return back()->with('status', __($status));
+        return back()->with('status', __('passwords.sent'));
     }
 }

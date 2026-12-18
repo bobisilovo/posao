@@ -113,6 +113,18 @@ test('database seeder creates one demo account per role on the prijava.test doma
         ->and(User::query()->where('email', 'user@prijava.test')->first()->role->value)->toBe('user');
 });
 
+test('admin can sign in to the panel with an uppercase email address', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create(['email' => 'admin@prijava.test']);
+
+    $this->post('/admin/login', [
+        'email' => 'ADMIN@PRIJAVA.TEST',
+        'password' => 'password',
+    ])->assertRedirect(route('filament.admin.pages.dashboard'));
+
+    $this->assertAuthenticatedAs($admin);
+});
+
 test('only super admins can access the institutions resource', function () {
     $institution = Institution::factory()->create();
     $superAdmin = User::factory()->superAdmin()->create();
@@ -132,9 +144,10 @@ test('admin can create a user through the filament form in their own institution
         ->fillForm([
             'first_name' => 'Petar',
             'last_name' => 'Petrović',
-            'email' => 'petar@example.com',
+            'email' => 'PETAR@EXAMPLE.COM',
             'role' => 'director',
             'password' => 'password123',
+            'password_confirmation' => 'password123',
         ])
         ->call('create')
         ->assertHasNoFormErrors();
@@ -175,8 +188,9 @@ test('employee can only create regular users tied to their institution', functio
         ->fillForm([
             'first_name' => 'Mila',
             'last_name' => 'Milić',
-            'email' => 'mila@example.com',
+            'email' => 'MILA@EXAMPLE.COM',
             'password' => 'password123',
+            'password_confirmation' => 'password123',
         ])
         ->call('create')
         ->assertHasNoFormErrors();
@@ -223,7 +237,7 @@ test('super admin can create an institution through the filament form', function
             'name' => 'Nova Institucija',
             'address' => 'Bulevar 10',
             'phone' => '011123456',
-            'email' => 'kontakt@institucija.rs',
+            'email' => 'KONTAKT@INSTITUCIJA.RS',
         ])
         ->call('create')
         ->assertHasNoFormErrors();

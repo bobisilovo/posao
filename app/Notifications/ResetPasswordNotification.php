@@ -2,13 +2,17 @@
 
 namespace App\Notifications;
 
+use App\Models\User;
 use App\Support\Transliteration;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ResetPasswordNotification extends Notification
 {
-    public function __construct(public string $token) {}
+    public function __construct(
+        public string $token,
+        public ?string $url = null,
+    ) {}
 
     /**
      * Get the notification's delivery channels.
@@ -25,7 +29,11 @@ class ResetPasswordNotification extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $url = url(route('password.reset', [
+        $locale = $notifiable instanceof User
+            ? $notifiable->preferredLocale()
+            : app()->getLocale();
+
+        $url = $this->url ?? url(route('password.reset', [
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),
         ], false));
@@ -35,18 +43,18 @@ class ResetPasswordNotification extends Notification
             60,
         );
 
-        $name = Transliteration::forLocale($notifiable->first_name ?? '');
+        $name = Transliteration::forLocale($notifiable->first_name ?? '', $locale);
 
         return (new MailMessage)
-            ->subject(__('messages.password_reset.subject'))
-            ->greeting(__('messages.password_reset.greeting', ['name' => $name]))
-            ->line(__('messages.password_reset.intro'))
-            ->action(__('messages.password_reset.action'), $url)
-            ->line(__('messages.password_reset.expire', ['count' => $expireMinutes]))
-            ->line(__('messages.password_reset.outro'))
+            ->subject(__('messages.password_reset.subject', [], $locale))
+            ->greeting(__('messages.password_reset.greeting', ['name' => $name], $locale))
+            ->line(__('messages.password_reset.intro', [], $locale))
+            ->action(__('messages.password_reset.action', [], $locale), $url)
+            ->line(__('messages.password_reset.expire', ['count' => $expireMinutes], $locale))
+            ->line(__('messages.password_reset.outro', [], $locale))
             ->salutation(__('messages.password_reset.salutation', [
-                'app' => Transliteration::forLocale(config('app.name')),
-            ]));
+                'app' => Transliteration::forLocale(config('app.name'), $locale),
+            ], $locale));
     }
 
     /**

@@ -1,4 +1,4 @@
-<form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-5">
+<form method="POST" action="{{ $action }}" class="mt-6 space-y-5">
     @csrf
 
     <div>
@@ -31,7 +31,7 @@
             {{ __('messages.auth.remember') }}
         </label>
 
-        <a href="{{ route('password.request') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+        <a href="{{ $forgotRoute }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
             {{ __('messages.auth.forgot_password') }}
         </a>
     </div>

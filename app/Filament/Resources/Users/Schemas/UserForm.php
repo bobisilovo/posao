@@ -11,6 +11,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -43,6 +45,8 @@ class UserForm
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
+                            ->mutateStateForValidationUsing(fn (?string $state): ?string => self::normalizeEmail($state))
+                            ->dehydrateStateUsing(fn (?string $state): ?string => self::normalizeEmail($state))
                             ->autocomplete('email'),
                         TextInput::make('phone')
                             ->label(__('admin.users.fields.phone'))
@@ -96,15 +100,33 @@ class UserForm
                             ->label(__('admin.users.fields.password'))
                             ->password()
                             ->revealable()
-                            ->minLength(8)
+                            ->rule(Password::defaults())
+                            ->showAllValidationMessages()
                             ->maxLength(255)
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->same('password_confirmation')
                             ->helperText(fn (string $operation): ?string => $operation === 'edit' ? __('admin.users.fields.password_hint') : null)
+                            ->autocomplete('new-password')
+                            ->live(debounce: 500),
+                        TextInput::make('password_confirmation')
+                            ->label(__('admin.users.fields.password_confirmation'))
+                            ->password()
+                            ->revealable()
+                            ->maxLength(255)
+                            ->required(fn (Get $get): bool => filled($get('password')))
+                            ->visible(fn (Get $get): bool => filled($get('password')))
+                            ->dehydrated(false)
                             ->autocomplete('new-password'),
                     ])
+                    ->columns(2)
                     ->columnSpanFull(),
             ]);
+    }
+
+    private static function normalizeEmail(?string $state): ?string
+    {
+        return is_string($state) ? Str::lower(trim($state)) : $state;
     }
 
     private static function roleFromState(mixed $state): ?UserRole

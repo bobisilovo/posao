@@ -8,6 +8,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class InstitutionsTable
 {
@@ -52,6 +53,16 @@ class InstitutionsTable
                 EditAction::make(),
                 DeleteAction::make(),
             ])
+            ->searchUsing(function (Builder $query, string $search): void {
+                $term = Transliteration::toLatin($search);
+
+                $query->where(function (Builder $query) use ($search, $term): void {
+                    $query->where('name', 'like', "%{$term}%")
+                        ->orWhere('address', 'like', "%{$term}%")
+                        ->orWhere('email', 'like', "%{$term}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
             ->toolbarActions([]);
     }
 }

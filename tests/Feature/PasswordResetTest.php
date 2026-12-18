@@ -1,10 +1,15 @@
 <?php
 
+use App\Filament\Auth\RequestPasswordReset;
+use App\Models\Institution;
 use App\Models\User;
+use App\Notifications\FilamentResetPasswordNotification;
 use App\Notifications\ResetPasswordNotification;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Livewire\Livewire;
 
 test('login page has a forgot password link and forgot page renders', function () {
     $this->get('/login')
@@ -63,13 +68,28 @@ test('reset email text is translated to latin and english', function () {
         ->and($notification->toMail($user)->greeting)->toBe('Hello Ana,');
 });
 
-test('forgot password rejects unknown email addresses', function () {
+test('reset email uses the recipient saved locale', function () {
+    app()->setLocale('sr_Cyrl');
+
+    $user = User::factory()->create([
+        'first_name' => 'Ana',
+        'locale' => 'en',
+    ]);
+
+    $mail = (new ResetPasswordNotification('token'))->toMail($user);
+
+    expect($mail->subject)->toBe('Reset your password')
+        ->and($mail->greeting)->toBe('Hello Ana,');
+});
+
+test('forgot password returns a generic success message for unknown email addresses', function () {
     Notification::fake();
 
     $this->from('/forgot-password')
         ->post('/forgot-password', ['email' => 'nobody@prijava.test'])
         ->assertRedirect('/forgot-password')
-        ->assertSessionHasErrors('email');
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('status', __('passwords.sent'));
 
     Notification::assertNothingSent();
 });
@@ -144,8 +164,34 @@ test('password reset validates password confirmation and minimum length', functi
 test('admin login page has the forgot password link', function () {
     $this->get('/admin/login')
         ->assertOk()
-        ->assertSee(route('password.request'), false)
+        ->assertSee(route('filament.admin.auth.password-reset.request'), false)
         ->assertSee('Заборавили сте лозинку?');
+});
+
+test('admin panel forgot password sends a synchronous localized email with the admin reset url', function () {
+    Notification::fake();
+
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create([
+        'email' => 'admin@prijava.test',
+        'first_name' => 'Ana',
+        'locale' => 'en',
+    ]);
+
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::test(RequestPasswordReset::class)
+        ->fillForm(['email' => 'ADMIN@PRIJAVA.TEST'])
+        ->call('request')
+        ->assertHasNoFormErrors();
+
+    Notification::assertSentTo($admin, FilamentResetPasswordNotification::class, function (FilamentResetPasswordNotification $notification) use ($admin): bool {
+        $mail = $notification->toMail($admin);
+
+        return str_contains($mail->actionUrl, '/admin/password-reset/reset')
+            && $mail->subject === __('messages.password_reset.subject', [], 'en')
+            && $mail->greeting === 'Hello Ana,';
+    });
 });
 
 test('reset password page shows the email as read-only', function () {

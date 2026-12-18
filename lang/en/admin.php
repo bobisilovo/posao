@@ -31,6 +31,7 @@ return [
             'institution' => 'Institution',
             'institution_placeholder' => 'No institution (optional)',
             'password' => 'Password',
+            'password_confirmation' => 'Confirm password',
             'password_hint' => 'Leave blank to keep the current password.',
             'created_at' => 'Created',
         ],

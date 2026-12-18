@@ -17,8 +17,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
-#[Fillable(['first_name', 'last_name', 'email', 'phone', 'address', 'password', 'role', 'institution_id'])]
+#[Fillable(['first_name', 'last_name', 'email', 'phone', 'address', 'locale', 'password', 'role', 'institution_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasName
 {
@@ -76,6 +77,34 @@ class User extends Authenticatable implements FilamentUser, HasName
     }
 
     /**
+     * Get the locale saved for this account, falling back to the app locale.
+     */
+    public function preferredLocale(): string
+    {
+        $availableLocales = array_keys(config('app.available_locales', []));
+
+        foreach ([$this->locale, app()->getLocale(), config('app.locale')] as $candidate) {
+            if (is_string($candidate) && in_array($candidate, $availableLocales, true)) {
+                return $candidate;
+            }
+        }
+
+        return (string) config('app.fallback_locale');
+    }
+
+    /**
+     * Build a fingerprint used to invalidate sessions when security data changes.
+     */
+    public function sessionStamp(): string
+    {
+        return hash('sha256', implode('|', [
+            $this->getAuthPassword() ?? '',
+            $this->role instanceof UserRole ? $this->role->value : (string) $this->role,
+            $this->institution_id ?? '',
+        ]));
+    }
+
+    /**
      * Limits a user query to accounts the actor may see.
      *
      * Super admins see every account. Other staff see accounts assigned to
@@ -103,5 +132,53 @@ class User extends Authenticatable implements FilamentUser, HasName
     protected function fullName(): Attribute
     {
         return Attribute::get(fn (): string => trim("{$this->first_name} {$this->last_name}"));
+    }
+
+    /**
+     * Store email addresses in lowercase so lookups and uniqueness checks match.
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => $value === null ? null : Str::lower(trim($value)),
+            set: fn (?string $value): ?string => $value === null ? null : Str::lower(trim($value)),
+        );
+    }
+
+    /**
+     * Store names in canonical Latin script and display them per locale.
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function firstName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => Transliteration::canonical($value),
+            set: fn (?string $value): ?string => Transliteration::canonical($value),
+        );
+    }
+
+    /**
+     * @return Attribute<string|null, string|null>
+     */
+    protected function lastName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => Transliteration::canonical($value),
+            set: fn (?string $value): ?string => Transliteration::canonical($value),
+        );
+    }
+
+    /**
+     * @return Attribute<string|null, string|null>
+     */
+    protected function address(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => Transliteration::canonical($value),
+            set: fn (?string $value): ?string => Transliteration::canonical($value),
+        );
     }
 }

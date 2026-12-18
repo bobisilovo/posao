@@ -31,6 +31,7 @@ return [
             'institution' => 'Institucija',
             'institution_placeholder' => 'Bez institucije (nije obavezno)',
             'password' => 'Lozinka',
+            'password_confirmation' => 'Potvrda lozinke',
             'password_hint' => 'Ostavite prazno ako ne želite da promenite lozinku.',
             'created_at' => 'Kreiran',
         ],

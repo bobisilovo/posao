@@ -32,6 +32,7 @@ class RegisteredUserController extends Controller
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'address' => $data['address'] ?? null,
+            'locale' => app()->getLocale(),
             'password' => $data['password'],
             'role' => UserRole::User,
             'institution_id' => null,

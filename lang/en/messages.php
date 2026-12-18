@@ -30,6 +30,8 @@ return [
     'auth' => [
         'login_title' => 'Sign in',
         'login_subtitle' => 'Enter your email and password to continue.',
+        'admin_login_subtitle' => 'Sign in to access the admin panel.',
+        'admin_login_note' => 'Not an administrator?',
         'register_title' => 'Create an account',
         'register_subtitle' => 'Register as a user. Fields marked with an asterisk are required.',
         'first_name' => 'First name',
@@ -47,6 +49,7 @@ return [
         'have_account' => 'Already have an account?',
         'login_link' => 'Sign in',
         'failed' => 'The email or password is incorrect.',
+        'admin_failed' => 'You do not have credentials to access the admin panel.',
         'throttle' => 'Too many sign-in attempts. Please try again in :seconds seconds.',
         'forgot_password' => 'Forgot your password?',
         'forgot_title' => 'Forgot password',

@@ -10,6 +10,7 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class UsersTable
 {
@@ -60,6 +61,17 @@ class UsersTable
                         ->mapWithKeys(fn (UserRole $role): array => [$role->value => $role->label()])
                         ->all()),
             ])
+            ->searchUsing(function (Builder $query, string $search): void {
+                $term = Transliteration::toLatin($search);
+
+                $query->where(function (Builder $query) use ($search, $term): void {
+                    $query->where('first_name', 'like', "%{$term}%")
+                        ->orWhere('last_name', 'like', "%{$term}%")
+                        ->orWhere('email', 'like', "%{$term}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhereHas('institution', fn (Builder $query): Builder => $query->where('name', 'like', "%{$term}%"));
+                });
+            })
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),

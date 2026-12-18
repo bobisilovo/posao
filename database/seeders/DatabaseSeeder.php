@@ -7,6 +7,7 @@ use App\Models\Institution;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,6 +18,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $superAdmin = config('app.super_admin');
+
+        User::query()->firstOrCreate(
+            ['email' => Str::lower(trim((string) $superAdmin['email']))],
+            [
+                'first_name' => $superAdmin['first_name'],
+                'last_name' => $superAdmin['last_name'],
+                'password' => $superAdmin['password'],
+                'role' => UserRole::SuperAdmin,
+                'institution_id' => null,
+            ],
+        );
+
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         $institution = Institution::query()->firstOrCreate(
             ['name' => 'Glavna institucija'],
             [
@@ -26,17 +44,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        $superAdmin = config('app.super_admin');
-
         $accounts = [
-            [
-                'email' => $superAdmin['email'],
-                'first_name' => $superAdmin['first_name'],
-                'last_name' => $superAdmin['last_name'],
-                'password' => $superAdmin['password'],
-                'role' => UserRole::SuperAdmin,
-                'institution_id' => null,
-            ],
             [
                 'email' => 'admin@prijava.test',
                 'first_name' => 'Ana',

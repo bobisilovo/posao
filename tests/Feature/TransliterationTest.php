@@ -1,8 +1,11 @@
 <?php
 
+use App\Filament\Resources\Institutions\Pages\ListInstitutions;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Institution;
 use App\Models\User;
 use App\Support\Transliteration;
+use Livewire\Livewire;
 
 test('transliteration converts between cyrillic and latin correctly', function () {
     expect(Transliteration::toCyrillic('Ana Petrović'))->toBe('Ана Петровић')
@@ -41,6 +44,54 @@ test('profile values are shown in the selected script while email stays unchange
         ->assertSee('Petrović')
         ->assertSee('Glavna institucija')
         ->assertSee('ana.petrovic@prijava.test');
+});
+
+test('names and institution text are stored canonically while email is normalized', function () {
+    $institution = Institution::factory()->create([
+        'name' => 'Главна институција',
+        'address' => 'Главна улица 1',
+        'email' => 'KONTAKT@PRIMER.RS',
+    ]);
+    $user = User::factory()->create([
+        'first_name' => 'Ана',
+        'last_name' => 'Петровић',
+        'address' => 'Његошева 5',
+        'email' => 'ANA@PRIMER.RS',
+    ]);
+
+    expect($institution->getRawOriginal('name'))->toBe('Glavna institucija')
+        ->and($institution->getRawOriginal('address'))->toBe('Glavna ulica 1')
+        ->and($institution->getRawOriginal('email'))->toBe('kontakt@primer.rs')
+        ->and($user->getRawOriginal('first_name'))->toBe('Ana')
+        ->and($user->getRawOriginal('last_name'))->toBe('Petrović')
+        ->and($user->getRawOriginal('address'))->toBe('Njegoševa 5')
+        ->and($user->getRawOriginal('email'))->toBe('ana@primer.rs');
+});
+
+test('admin tables can be searched with either cyrillic or latin text', function () {
+    $institution = Institution::factory()->create(['name' => 'Главна институција']);
+    $superAdmin = User::factory()->superAdmin()->create();
+    $target = User::factory()->forInstitution($institution)->create([
+        'first_name' => 'Ана',
+        'last_name' => 'Петровић',
+        'email' => 'ana@example.com',
+    ]);
+
+    $this->actingAs($superAdmin);
+
+    Livewire::test(ListUsers::class)
+        ->searchTable('Ана')
+        ->assertCanSeeTableRecords([$target])
+        ->searchTable('Petrović')
+        ->assertCanSeeTableRecords([$target])
+        ->searchTable('Главна')
+        ->assertCanSeeTableRecords([$target]);
+
+    Livewire::test(ListInstitutions::class)
+        ->searchTable('Главна')
+        ->assertCanSeeTableRecords([$institution])
+        ->searchTable('Glavna')
+        ->assertCanSeeTableRecords([$institution]);
 });
 
 test('admin tables show names and institutions in the selected script', function () {

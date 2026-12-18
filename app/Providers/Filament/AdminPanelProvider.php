@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\RequestPasswordReset;
+use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
+use App\Http\Middleware\EnsureAccountSessionIsCurrent;
 use App\Http\Middleware\SetLocale;
 use App\Support\Transliteration;
 use Filament\Actions\Action;
@@ -32,7 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(AdminAuthenticatedSessionController::class)
+            ->passwordReset(RequestPasswordReset::class)
             ->brandName(fn (): string => Transliteration::forLocale(config('app.name')))
             ->colors([
                 'primary' => Color::Indigo,
@@ -50,10 +54,6 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn (): View => view('filament.language-switcher'),
             )
-            ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                fn (): View => view('filament.login-forgot-password'),
-            )
             ->userMenuItems([
                 'profile' => Action::make('profile')
                     ->label(fn (): string => __('admin.user_menu.profile'))
@@ -69,6 +69,7 @@ class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
+                EnsureAccountSessionIsCurrent::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])

@@ -30,6 +30,8 @@ return [
     'auth' => [
         'login_title' => 'Prijava',
         'login_subtitle' => 'Unesite e-poštu i lozinku da biste nastavili.',
+        'admin_login_subtitle' => 'Prijavite se za pristup administrativnom panelu.',
+        'admin_login_note' => 'Niste administrator?',
         'register_title' => 'Registracija',
         'register_subtitle' => 'Napravite korisnički nalog. Polja označena zvezdicom su obavezna.',
         'first_name' => 'Ime',
@@ -47,6 +49,7 @@ return [
         'have_account' => 'Već imate nalog?',
         'login_link' => 'Prijavite se',
         'failed' => 'E-pošta ili lozinka nisu ispravni.',
+        'admin_failed' => 'Nemate akreditive za pristup administrativnom panelu.',
         'throttle' => 'Previše pokušaja prijave. Pokušajte ponovo za :seconds sekundi.',
         'forgot_password' => 'Zaboravili ste lozinku?',
         'forgot_title' => 'Zaboravljena lozinka',

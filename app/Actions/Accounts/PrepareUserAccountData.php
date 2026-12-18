@@ -5,6 +5,7 @@ namespace App\Actions\Accounts;
 use App\Enums\UserRole;
 use App\Models\Institution;
 use App\Models\User;
+use App\Support\Transliteration;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -42,6 +43,12 @@ class PrepareUserAccountData
 
         if (isset($data['email']) && is_string($data['email'])) {
             $data['email'] = Str::lower(trim($data['email']));
+        }
+
+        foreach (['first_name', 'last_name', 'address'] as $field) {
+            if (isset($data[$field]) && is_string($data[$field])) {
+                $data[$field] = Transliteration::toLatin($data[$field]);
+            }
         }
 
         if (array_key_exists('password', $data) && blank($data['password'])) {

@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use App\Notifications\FilamentResetPasswordNotification;
+use Filament\Auth\Notifications\ResetPassword as FilamentResetPasswordNotificationContract;
+use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            FilamentResetPasswordNotificationContract::class,
+            FilamentResetPasswordNotification::class,
+        );
     }
 
     /**
@@ -19,6 +27,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        PasswordRule::defaults(function (): PasswordRule {
+            $rule = PasswordRule::min(8);
+
+            if ($this->app->isProduction()) {
+                $rule->mixedCase()->numbers()->symbols();
+            }
+
+            return $rule;
+        });
+
+        AuthenticateSession::redirectUsing(
+            fn (Request $request): string => $request->is('admin', 'admin/*')
+                ? route('filament.admin.auth.login')
+                : route('login'),
+        );
     }
 }
