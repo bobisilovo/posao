@@ -78,11 +78,34 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'sr_Cyrl'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    'available_locales' => [
+        'sr_Cyrl' => 'Српски (ћирилица)',
+        'sr_Latn' => 'Srpski (latinica)',
+        'en' => 'English',
+    ],
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initial Super Admin Account
+    |--------------------------------------------------------------------------
+    |
+    | These values are used by DatabaseSeeder to create the first account.
+    | Change them in .env before running the seeder on a new project.
+    |
+    */
+
+    'super_admin' => [
+        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@prijava.test'),
+        'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
+        'first_name' => env('SUPER_ADMIN_FIRST_NAME', 'Super'),
+        'last_name' => env('SUPER_ADMIN_LAST_NAME', 'Administrator'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

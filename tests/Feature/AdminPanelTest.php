@@ -1,0 +1,235 @@
+<?php
+
+use App\Filament\Resources\Institutions\Pages\CreateInstitution;
+use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Models\Institution;
+use App\Models\User;
+use Livewire\Livewire;
+
+test('regular users cannot access the admin panel', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/admin')
+        ->assertForbidden();
+});
+
+test('staff members with an institution can access the admin dashboard', function () {
+    $institution = Institution::factory()->create();
+
+    foreach ([
+        User::factory()->admin($institution)->create(),
+        User::factory()->director($institution)->create(),
+        User::factory()->employee($institution)->create(),
+        User::factory()->superAdmin()->create(),
+    ] as $actor) {
+        $this->actingAs($actor)
+            ->get('/admin')
+            ->assertOk();
+    }
+});
+
+test('staff members without an institution cannot access the admin panel', function () {
+    $admin = User::factory()->state(['role' => 'admin', 'institution_id' => null])->create();
+
+    $this->actingAs($admin)
+        ->get('/admin')
+        ->assertForbidden();
+});
+
+test('admins and directors only see users from their own institution in the table', function () {
+    $institutionA = Institution::factory()->create();
+    $institutionB = Institution::factory()->create();
+    $adminA = User::factory()->admin($institutionA)->create();
+    $directorA = User::factory()->director($institutionA)->create();
+    $employeeA = User::factory()->employee($institutionA)->create();
+    $userA = User::factory()->forInstitution($institutionA)->create(['email' => 'user-a@example.com']);
+    $userB = User::factory()->forInstitution($institutionB)->create(['email' => 'user-b@example.com']);
+    $superAdmin = User::factory()->superAdmin()->create(['email' => 'super@example.com']);
+
+    foreach ([$adminA, $directorA, $employeeA] as $actor) {
+        $this->actingAs($actor)
+            ->get('/admin/users')
+            ->assertOk()
+            ->assertSee('user-a@example.com')
+            ->assertDontSee('user-b@example.com')
+            ->assertDontSee('super@example.com');
+    }
+
+    $this->actingAs($superAdmin)
+        ->get('/admin/users')
+        ->assertOk()
+        ->assertSee('user-a@example.com')
+        ->assertSee('user-b@example.com')
+        ->assertSee('super@example.com');
+});
+
+test('admins cannot open or edit users from another institution', function () {
+    $institutionA = Institution::factory()->create();
+    $institutionB = Institution::factory()->create();
+    $adminA = User::factory()->admin($institutionA)->create();
+    $userB = User::factory()->forInstitution($institutionB)->create();
+
+    $this->actingAs($adminA)->get("/admin/users/{$userB->id}")->assertNotFound();
+    $this->actingAs($adminA)->get("/admin/users/{$userB->id}/edit")->assertNotFound();
+});
+
+test('directors and employees cannot open the edit page', function () {
+    $institution = Institution::factory()->create();
+    $target = User::factory()->forInstitution($institution)->create();
+    $director = User::factory()->director($institution)->create();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($director)->get("/admin/users/{$target->id}/edit")->assertForbidden();
+    $this->actingAs($employee)->get("/admin/users/{$target->id}/edit")->assertForbidden();
+});
+
+test('admin panel topbar shows the language switcher', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($superAdmin)
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee(route('locale.switch', 'sr_Latn'), false)
+        ->assertSee(route('locale.switch', 'en'), false);
+});
+
+test('database seeder creates one demo account per role on the prijava.test domain', function () {
+    $this->seed();
+
+    expect(User::query()->orderBy('email')->pluck('email')->all())->toBe([
+        'admin@prijava.test',
+        'director@prijava.test',
+        'employee@prijava.test',
+        'superadmin@prijava.test',
+        'user@prijava.test',
+    ]);
+
+    expect(User::query()->where('email', 'superadmin@prijava.test')->first()->role->value)->toBe('super_admin')
+        ->and(User::query()->where('email', 'admin@prijava.test')->first()->role->value)->toBe('admin')
+        ->and(User::query()->where('email', 'director@prijava.test')->first()->role->value)->toBe('director')
+        ->and(User::query()->where('email', 'employee@prijava.test')->first()->role->value)->toBe('employee')
+        ->and(User::query()->where('email', 'user@prijava.test')->first()->role->value)->toBe('user');
+});
+
+test('only super admins can access the institutions resource', function () {
+    $institution = Institution::factory()->create();
+    $superAdmin = User::factory()->superAdmin()->create();
+    $admin = User::factory()->admin($institution)->create();
+
+    $this->actingAs($superAdmin)->get('/admin/institutions')->assertOk();
+    $this->actingAs($admin)->get('/admin/institutions')->assertForbidden();
+});
+
+test('admin can create a user through the filament form in their own institution', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'first_name' => 'Petar',
+            'last_name' => 'Petrović',
+            'email' => 'petar@example.com',
+            'role' => 'director',
+            'password' => 'password123',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'petar@example.com',
+        'role' => 'director',
+        'institution_id' => $institution->id,
+    ]);
+});
+
+test('admin cannot escalate privileges through tampered form data', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'first_name' => 'Zli',
+            'last_name' => 'Admin',
+            'email' => 'zli@example.com',
+            'role' => 'super_admin',
+            'password' => 'password123',
+        ])
+        ->call('create');
+
+    $this->assertDatabaseMissing('users', ['email' => 'zli@example.com']);
+});
+
+test('employee can only create regular users tied to their institution', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($employee);
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'first_name' => 'Mila',
+            'last_name' => 'Milić',
+            'email' => 'mila@example.com',
+            'password' => 'password123',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'mila@example.com',
+        'role' => 'user',
+        'institution_id' => $institution->id,
+    ]);
+});
+
+test('admin can edit a user in their institution and change the role', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+    $target = User::factory()->forInstitution($institution)->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(EditUser::class, ['record' => $target->getRouteKey()])
+        ->fillForm([
+            'first_name' => 'Izmenjeno',
+            'last_name' => $target->last_name,
+            'email' => $target->email,
+            'role' => 'employee',
+            'password' => '',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $target->refresh();
+
+    expect($target->first_name)->toBe('Izmenjeno')
+        ->and($target->role->value)->toBe('employee')
+        ->and($target->institution_id)->toBe($institution->id);
+});
+
+test('super admin can create an institution through the filament form', function () {
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($superAdmin);
+
+    Livewire::test(CreateInstitution::class)
+        ->fillForm([
+            'name' => 'Nova Institucija',
+            'address' => 'Bulevar 10',
+            'phone' => '011123456',
+            'email' => 'kontakt@institucija.rs',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $this->assertDatabaseHas('institutions', [
+        'name' => 'Nova Institucija',
+        'email' => 'kontakt@institucija.rs',
+    ]);
+});
