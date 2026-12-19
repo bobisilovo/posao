@@ -30,6 +30,24 @@ class Transliteration
     }
 
     /**
+     * Build script and case variants so database searches match diacritics
+     * regardless of how the stored text was capitalised.
+     *
+     * @return list<string>
+     */
+    public static function searchVariants(string $value): array
+    {
+        $canonical = static::toLatin($value);
+
+        return array_values(array_unique([
+            $canonical,
+            mb_strtolower($canonical),
+            mb_strtoupper($canonical),
+            mb_convert_case($canonical, MB_CASE_TITLE),
+        ]));
+    }
+
+    /**
      * Convert Serbian Latin text to Serbian Cyrillic.
      */
     public static function toCyrillic(string $value): string

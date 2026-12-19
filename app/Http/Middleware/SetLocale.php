@@ -25,12 +25,18 @@ class SetLocale
             $locale = $this->validLocale($request->user()->locale, $availableLocales);
         }
 
-        $locale ??= $this->validLocale(config('app.locale'), $availableLocales)
-            ?? $this->validLocale(config('app.fallback_locale'), $availableLocales);
-
         if ($locale !== null) {
             App::setLocale($locale);
             $request->session()->put('locale', $locale);
+
+            return $next($request);
+        }
+
+        $fallbackLocale = $this->validLocale(config('app.locale'), $availableLocales)
+            ?? $this->validLocale(config('app.fallback_locale'), $availableLocales);
+
+        if ($fallbackLocale !== null) {
+            App::setLocale($fallbackLocale);
         }
 
         return $next($request);

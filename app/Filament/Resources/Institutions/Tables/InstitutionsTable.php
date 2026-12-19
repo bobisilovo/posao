@@ -54,13 +54,14 @@ class InstitutionsTable
                 DeleteAction::make(),
             ])
             ->searchUsing(function (Builder $query, string $search): void {
-                $term = Transliteration::toLatin($search);
+                $variants = Transliteration::searchVariants($search);
 
-                $query->where(function (Builder $query) use ($search, $term): void {
-                    $query->where('name', 'like', "%{$term}%")
-                        ->orWhere('address', 'like', "%{$term}%")
-                        ->orWhere('email', 'like', "%{$term}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
+                $query->where(function (Builder $query) use ($variants): void {
+                    foreach ($variants as $variant) {
+                        foreach (['name', 'address', 'email', 'phone'] as $column) {
+                            $query->orWhere($column, 'like', "%{$variant}%");
+                        }
+                    }
                 });
             })
             ->toolbarActions([]);

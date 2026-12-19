@@ -94,6 +94,26 @@ test('admin tables can be searched with either cyrillic or latin text', function
         ->assertCanSeeTableRecords([$institution]);
 });
 
+test('admin table search ignores case for diacritic letters', function () {
+    $institution = Institution::factory()->create(['name' => 'Општина Житорађа']);
+    $superAdmin = User::factory()->superAdmin()->create();
+    $target = User::factory()->forInstitution($institution)->create([
+        'first_name' => 'Ана',
+        'last_name' => 'Петровић',
+        'email' => 'ana@example.com',
+    ]);
+
+    $this->actingAs($superAdmin);
+
+    Livewire::test(ListUsers::class)
+        ->searchTable('ПЕТРОВИЋ')
+        ->assertCanSeeTableRecords([$target]);
+
+    Livewire::test(ListInstitutions::class)
+        ->searchTable('ОПШТИНА ЖИТОРАЂА')
+        ->assertCanSeeTableRecords([$institution]);
+});
+
 test('admin tables show names and institutions in the selected script', function () {
     $institution = Institution::factory()->create(['name' => 'Glavna institucija']);
     $superAdmin = User::factory()->superAdmin()->create([

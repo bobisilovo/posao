@@ -38,9 +38,15 @@ class EnsureAccountSessionIsCurrent
                 'stamp' => $stamp,
             ]);
         } elseif (! is_string($storedStamp) || ! hash_equals($storedStamp, $stamp)) {
+            $locale = $request->session()->get('locale');
+
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
+            if (is_string($locale)) {
+                $request->session()->put('locale', $locale);
+            }
 
             $loginUrl = $request->is('admin', 'admin/*')
                 ? route('filament.admin.auth.login')
@@ -55,11 +61,12 @@ class EnsureAccountSessionIsCurrent
 
         if ($currentUser instanceof User) {
             $freshUser = $currentUser->fresh();
+            $freshStamp = $freshUser?->sessionStamp();
 
-            if ($freshUser instanceof User) {
+            if ($freshUser !== null && $freshStamp !== $stamp) {
                 $request->session()->put('account_stamp', [
                     'user_id' => $freshUser->getKey(),
-                    'stamp' => $freshUser->sessionStamp(),
+                    'stamp' => $freshStamp,
                 ]);
             }
         }

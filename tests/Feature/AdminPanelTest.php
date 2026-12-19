@@ -172,8 +172,10 @@ test('admin cannot escalate privileges through tampered form data', function () 
             'email' => 'zli@example.com',
             'role' => 'super_admin',
             'password' => 'password123',
+            'password_confirmation' => 'password123',
         ])
-        ->call('create');
+        ->call('create')
+        ->assertHasFormErrors();
 
     $this->assertDatabaseMissing('users', ['email' => 'zli@example.com']);
 });

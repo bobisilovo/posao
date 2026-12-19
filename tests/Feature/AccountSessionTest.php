@@ -74,6 +74,24 @@ test('sessions are invalidated when the password changes externally', function (
     $this->assertGuest();
 });
 
+test('forced logout keeps the selected locale', function () {
+    $institution = Institution::factory()->create();
+    $user = User::factory()->forInstitution($institution)->create();
+
+    $this->actingAs($user)
+        ->withSession(['locale' => 'en'])
+        ->get(route('profile.edit'))
+        ->assertOk();
+
+    $user->forceFill(['institution_id' => Institution::factory()->create()->id])->save();
+
+    $this->get(route('profile.edit'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('locale', 'en');
+
+    $this->assertGuest();
+});
+
 test('admin sessions are sent back to the admin login when account access changes', function () {
     $institution = Institution::factory()->create();
     $otherInstitution = Institution::factory()->create();

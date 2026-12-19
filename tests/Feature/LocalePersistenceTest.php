@@ -24,3 +24,13 @@ test('saved user locale is used when the session has no locale', function () {
         ->assertOk()
         ->assertSee('Hello world');
 });
+
+test('signing in does not persist the default locale over the account preference', function () {
+    $user = User::factory()->create(['locale' => 'en']);
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(route('home'))
+        ->assertSessionMissing('locale');
+});

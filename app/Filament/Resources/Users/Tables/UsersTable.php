@@ -62,14 +62,20 @@ class UsersTable
                         ->all()),
             ])
             ->searchUsing(function (Builder $query, string $search): void {
-                $term = Transliteration::toLatin($search);
+                $variants = Transliteration::searchVariants($search);
 
-                $query->where(function (Builder $query) use ($search, $term): void {
-                    $query->where('first_name', 'like', "%{$term}%")
-                        ->orWhere('last_name', 'like', "%{$term}%")
-                        ->orWhere('email', 'like', "%{$term}%")
-                        ->orWhere('phone', 'like', "%{$search}%")
-                        ->orWhereHas('institution', fn (Builder $query): Builder => $query->where('name', 'like', "%{$term}%"));
+                $query->where(function (Builder $query) use ($variants): void {
+                    foreach ($variants as $variant) {
+                        foreach (['first_name', 'last_name', 'email', 'phone'] as $column) {
+                            $query->orWhere($column, 'like', "%{$variant}%");
+                        }
+                    }
+
+                    $query->orWhereHas('institution', function (Builder $query) use ($variants): void {
+                        foreach ($variants as $variant) {
+                            $query->orWhere('name', 'like', "%{$variant}%");
+                        }
+                    });
                 });
             })
             ->recordActions([
