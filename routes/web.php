@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkSessionController;
@@ -12,6 +13,19 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/locale/{locale}', LocaleController::class)->name('locale.switch');
+
+Route::get('/about', [LegalPageController::class, 'show'])
+    ->defaults('page', 'about')
+    ->name('legal.about');
+Route::get('/terms', [LegalPageController::class, 'show'])
+    ->defaults('page', 'terms')
+    ->name('legal.terms');
+Route::get('/privacy', [LegalPageController::class, 'show'])
+    ->defaults('page', 'privacy')
+    ->name('legal.privacy');
+Route::get('/cookies', [LegalPageController::class, 'show'])
+    ->defaults('page', 'cookies')
+    ->name('legal.cookies');
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');

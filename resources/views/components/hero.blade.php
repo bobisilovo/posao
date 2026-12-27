@@ -3,11 +3,7 @@
     <div class="absolute -top-24 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-200/40 blur-3xl"></div>
 
     <div class="mx-auto w-full max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-24">
-        <span class="inline-flex items-center rounded-full border border-indigo-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-700">
-            {{ __('messages.hero.eyebrow') }}
-        </span>
-
-        <h1 class="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl">
+        <h1 class="text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl">
             {{ __('messages.hero.title') }}
         </h1>
 
@@ -37,7 +33,7 @@
         </div>
 
         <div class="mx-auto mt-14 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
-            @foreach ([__('messages.hero.feature_roles'), __('messages.hero.feature_institutions'), __('messages.hero.feature_profile')] as $feature)
+            @foreach ([__('messages.hero.feature_attendance'), __('messages.hero.feature_review'), __('messages.hero.feature_overview')] as $feature)
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

@@ -8,7 +8,6 @@ return [
     'nav' => [
         'home' => 'Accueil',
         'login' => 'Connexion',
-        'register' => 'Inscription',
         'profile' => 'Mon profil',
         'admin' => 'Panneau d’administration',
         'logout' => 'Déconnexion',
@@ -19,12 +18,11 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Laravel · Filament · Tailwind CSS',
         'title' => 'Suivi des arrivées au travail',
-        'subtitle' => 'Les employés se connectent avec leur compte, enregistrent leur arrivée avec leur localisation, et les administrateurs, directeurs et super administrateurs valident ou refusent les arrivées.',
-        'feature_roles' => 'Trois niveaux d’accès pour gérer les entreprises',
-        'feature_institutions' => 'Plusieurs entreprises avec des données isolées',
-        'feature_profile' => 'Suivi du temps de travail et de la localisation',
+        'subtitle' => 'Les employés se connectent avec leur compte et enregistrent leur arrivée au travail avec leur localisation. Les personnes autorisées consultent et valident les arrivées, et la présence peut être consultée par mois.',
+        'feature_attendance' => 'Déclaration d’arrivée avec localisation',
+        'feature_review' => 'Validation ou refus des arrivées',
+        'feature_overview' => 'Aperçu des arrivées et des présences mensuelles',
     ],
 
     'auth' => [
@@ -32,8 +30,6 @@ return [
         'login_subtitle' => 'Saisissez votre e-mail et votre mot de passe pour continuer.',
         'admin_login_subtitle' => 'Connectez-vous pour accéder au panneau d’administration.',
         'admin_login_note' => 'Vous n’êtes pas administrateur ?',
-        'register_title' => 'Créer un compte',
-        'register_subtitle' => 'Inscrivez-vous en tant qu’utilisateur. Les champs marqués d’un astérisque sont obligatoires.',
         'first_name' => 'Prénom',
         'last_name' => 'Nom',
         'email' => 'E-mail',
@@ -43,10 +39,7 @@ return [
         'password_confirmation' => 'Confirmation du mot de passe',
         'remember' => 'Se souvenir de moi',
         'login_submit' => 'Se connecter',
-        'register_submit' => 'S’inscrire',
-        'no_account' => 'Votre compte est créé par un administrateur, un directeur ou un super administrateur.',
-        'register_link' => 'S’inscrire',
-        'have_account' => 'Vous avez déjà un compte ?',
+        'no_account' => 'Votre compte est créé par un administrateur, un directeur ou un super administrateur. L’inscription autonome n’est pas possible.',
         'login_link' => 'Se connecter',
         'failed' => 'L’e-mail ou le mot de passe est incorrect.',
         'admin_failed' => 'Vous n’avez pas les identifiants pour accéder au panneau d’administration.',
@@ -197,11 +190,12 @@ return [
         'salutation' => 'Cordialement, :app',
     ],
 
-    'flash' => [
-        'registered' => 'Votre compte a été créé. Bienvenue !',
-    ],
-
     'footer' => [
+        'navigation' => 'Informations sur l’application',
+        'about' => 'À propos de l’application',
+        'terms' => 'Conditions d’utilisation',
+        'privacy' => 'Politique de confidentialité',
+        'cookies' => 'Politique des cookies',
         'rights' => 'Tous droits réservés.',
     ],
 ];

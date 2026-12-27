@@ -8,7 +8,6 @@ return [
     'nav' => [
         'home' => 'Početna',
         'login' => 'Prijava',
-        'register' => 'Registracija',
         'profile' => 'Moj profil',
         'admin' => 'Admin panel',
         'logout' => 'Odjava',
@@ -19,12 +18,11 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Laravel · Filament · Tailwind CSS',
         'title' => 'Evidencija dolazaka na posao',
-        'subtitle' => 'Zaposleni se prijavljuju svojim nalogom, evidentiraju dolazak sa lokacijom, a administratori, direktori i super administratori potvrđuju ili odbijaju dolaske.',
-        'feature_roles' => 'Tri nivoa pristupa za upravljanje firmama',
-        'feature_institutions' => 'Više firmi sa odvojenim podacima',
-        'feature_profile' => 'Evidencija radnog vremena i lokacije',
+        'subtitle' => 'Zaposleni se prijavljuju svojim nalogom i evidentiraju dolazak na posao sa lokacijom. Ovlašćena lica pregledaju i potvrđuju dolaske, a prisustvo je pregledno po mesecima.',
+        'feature_attendance' => 'Prijava dolaska sa lokacijom',
+        'feature_review' => 'Potvrda ili odbijanje dolazaka',
+        'feature_overview' => 'Pregled dolazaka i mesečnog prisustva',
     ],
 
     'auth' => [
@@ -32,8 +30,6 @@ return [
         'login_subtitle' => 'Unesite e-poštu i lozinku da biste nastavili.',
         'admin_login_subtitle' => 'Prijavite se za pristup administrativnom panelu.',
         'admin_login_note' => 'Niste administrator?',
-        'register_title' => 'Registracija',
-        'register_subtitle' => 'Napravite korisnički nalog. Polja označena zvezdicom su obavezna.',
         'first_name' => 'Ime',
         'last_name' => 'Prezime',
         'email' => 'E-pošta',
@@ -43,10 +39,7 @@ return [
         'password_confirmation' => 'Potvrda lozinke',
         'remember' => 'Zapamti me',
         'login_submit' => 'Prijavi se',
-        'register_submit' => 'Registruj se',
-        'no_account' => 'Nalog vam otvara administrator, direktor ili super administrator.',
-        'register_link' => 'Registrujte se',
-        'have_account' => 'Već imate nalog?',
+        'no_account' => 'Nalog vam otvara administrator, direktor ili super administrator. Samostalna registracija nije moguća.',
         'login_link' => 'Prijavite se',
         'failed' => 'E-pošta ili lozinka nisu ispravni.',
         'admin_failed' => 'Nemate akreditive za pristup administrativnom panelu.',
@@ -197,11 +190,12 @@ return [
         'salutation' => 'S poštovanjem, :app',
     ],
 
-    'flash' => [
-        'registered' => 'Nalog je uspešno napravljen. Dobrodošli!',
-    ],
-
     'footer' => [
+        'navigation' => 'Informacije o aplikaciji',
+        'about' => 'O aplikaciji',
+        'terms' => 'Uslovi korišćenja',
+        'privacy' => 'Politika privatnosti',
+        'cookies' => 'Politika kolačića',
         'rights' => 'Sva prava zadržana.',
     ],
 ];

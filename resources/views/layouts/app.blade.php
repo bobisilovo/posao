@@ -78,9 +78,31 @@
     </main>
 
     <footer class="border-t border-slate-200 bg-white">
-        <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6">
-            <span>&copy; {{ date('Y') }} {{ \App\Support\Transliteration::forLocale(config('app.name')) }}. {{ __('messages.footer.rights') }}</span>
-            <span>Laravel · Filament · Tailwind CSS</span>
+        <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+            <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+                <div class="max-w-sm">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 text-slate-900">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-sm">
+                            {{ mb_substr(\App\Support\Transliteration::forLocale(config('app.name')), 0, 1) }}
+                        </span>
+                        <span class="text-sm font-semibold tracking-tight">{{ \App\Support\Transliteration::forLocale(config('app.name')) }}</span>
+                    </a>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-500">
+                        {{ __('messages.brand.tagline') }}
+                    </p>
+                </div>
+
+                <nav aria-label="{{ __('messages.footer.navigation') }}" class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm sm:flex sm:flex-wrap sm:justify-end sm:gap-x-6 sm:gap-y-2">
+                    <a href="{{ route('legal.about') }}" class="text-slate-600 transition hover:text-indigo-600">{{ __('messages.footer.about') }}</a>
+                    <a href="{{ route('legal.terms') }}" class="text-slate-600 transition hover:text-indigo-600">{{ __('messages.footer.terms') }}</a>
+                    <a href="{{ route('legal.privacy') }}" class="text-slate-600 transition hover:text-indigo-600">{{ __('messages.footer.privacy') }}</a>
+                    <a href="{{ route('legal.cookies') }}" class="text-slate-600 transition hover:text-indigo-600">{{ __('messages.footer.cookies') }}</a>
+                </nav>
+            </div>
+
+            <div class="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                &copy; {{ date('Y') }} {{ \App\Support\Transliteration::forLocale(config('app.name')) }}. {{ __('messages.footer.rights') }}
+            </div>
         </div>
     </footer>
 </body>

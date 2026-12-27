@@ -41,3 +41,13 @@
         </div>
     </details>
 </nav>
+
+<a href="{{ route('home') }}"
+   data-admin-home-link
+   title="{{ __('messages.nav.home') }}"
+   style="display:inline-flex;align-items:center;gap:0.4rem;margin-inline-end:0.5rem;padding:0.4rem 0.6rem;border:1px solid rgba(148,163,184,0.35);border-radius:0.5rem;background:rgba(248,250,252,0.9);color:#334155;font-size:0.8125rem;font-weight:600;line-height:1.2;text-decoration:none;vertical-align:middle;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="width:1rem;height:1rem;flex:none;">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5.25 9.75V20a1 1 0 0 0 1 1h4.5v-5.25h2.5V21h4.5a1 1 0 0 0 1-1V9.75" />
+    </svg>
+    <span>{{ __('messages.nav.home') }}</span>
+</a>

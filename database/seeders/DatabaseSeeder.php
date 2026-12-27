@@ -69,6 +69,14 @@ class DatabaseSeeder extends Seeder
                 'role' => UserRole::Employee,
                 'institution_id' => $institution->id,
             ],
+            [
+                'email' => 'marko@posao.test',
+                'first_name' => 'Marko',
+                'last_name' => 'Marković',
+                'password' => 'password',
+                'role' => UserRole::Employee,
+                'institution_id' => $institution->id,
+            ],
         ];
 
         foreach ($accounts as $account) {

@@ -67,6 +67,10 @@ jobs:
 
           curl -fsS http://127.0.0.1:8000/ | grep -q 'Здраво свете'
           curl -fsS http://127.0.0.1:8000/login > /dev/null
-          curl -fsS http://127.0.0.1:8000/register > /dev/null
+          curl -fsS http://127.0.0.1:8000/about > /dev/null
+          curl -fsS http://127.0.0.1:8000/terms > /dev/null
+          curl -fsS http://127.0.0.1:8000/privacy > /dev/null
+          curl -fsS http://127.0.0.1:8000/cookies > /dev/null
           curl -fsS http://127.0.0.1:8000/forgot-password > /dev/null
           curl -fsS http://127.0.0.1:8000/admin/login > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/register)" = "404"

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 test('seeder creates configured super admin and demo accounts in local environments', function () {
     $this->seed();
 
-    expect(User::query()->count())->toBe(4)
+    expect(User::query()->count())->toBe(5)
         ->and(Institution::query()->count())->toBe(1)
         ->and(User::query()->where('email', 'superadmin@posao.test')->value('role'))->toBe(UserRole::SuperAdmin);
 
@@ -18,6 +18,7 @@ test('seeder creates configured super admin and demo accounts in local environme
         'admin@posao.test' => UserRole::Admin,
         'director@posao.test' => UserRole::Director,
         'employee@posao.test' => UserRole::Employee,
+        'marko@posao.test' => UserRole::Employee,
     ] as $email => $role) {
         expect(User::query()->where('email', $email)->value('role'))->toBe($role);
     }

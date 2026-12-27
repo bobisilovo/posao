@@ -8,7 +8,6 @@ return [
     'nav' => [
         'home' => 'Home',
         'login' => 'Sign in',
-        'register' => 'Register',
         'profile' => 'My profile',
         'admin' => 'Admin panel',
         'logout' => 'Sign out',
@@ -19,12 +18,11 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Laravel · Filament · Tailwind CSS',
         'title' => 'Employee arrival tracking',
-        'subtitle' => 'Employees sign in with their account, register their arrival with a location, and administrators, directors and super admins approve or reject arrivals.',
-        'feature_roles' => 'Three access levels for managing companies',
-        'feature_institutions' => 'Multiple companies with isolated data',
-        'feature_profile' => 'Work time and location tracking',
+        'subtitle' => 'Employees sign in with their account and record their arrival at work with their location. Authorised staff review and approve arrivals, and attendance can be reviewed by month.',
+        'feature_attendance' => 'Arrival check-in with location',
+        'feature_review' => 'Approve or reject arrivals',
+        'feature_overview' => 'Arrivals and monthly attendance overview',
     ],
 
     'auth' => [
@@ -32,8 +30,6 @@ return [
         'login_subtitle' => 'Enter your email and password to continue.',
         'admin_login_subtitle' => 'Sign in to access the admin panel.',
         'admin_login_note' => 'Not an administrator?',
-        'register_title' => 'Create an account',
-        'register_subtitle' => 'Register as a user. Fields marked with an asterisk are required.',
         'first_name' => 'First name',
         'last_name' => 'Last name',
         'email' => 'Email',
@@ -43,10 +39,7 @@ return [
         'password_confirmation' => 'Confirm password',
         'remember' => 'Remember me',
         'login_submit' => 'Sign in',
-        'register_submit' => 'Register',
-        'no_account' => 'Your account is created by an administrator, director or super admin.',
-        'register_link' => 'Register',
-        'have_account' => 'Already have an account?',
+        'no_account' => 'Your account is created by an administrator, director or super admin. Self-registration is not available.',
         'login_link' => 'Sign in',
         'failed' => 'The email or password is incorrect.',
         'admin_failed' => 'You do not have credentials to access the admin panel.',
@@ -197,11 +190,12 @@ return [
         'salutation' => 'Regards, :app',
     ],
 
-    'flash' => [
-        'registered' => 'Your account has been created. Welcome!',
-    ],
-
     'footer' => [
+        'navigation' => 'App information',
+        'about' => 'About the app',
+        'terms' => 'Terms of use',
+        'privacy' => 'Privacy policy',
+        'cookies' => 'Cookie policy',
         'rights' => 'All rights reserved.',
     ],
 ];

@@ -163,20 +163,22 @@ test('admin create actions and pages use the correct grammar', function () {
         ->and(__('admin.institutions.pages.create', [], 'sr_Cyrl'))->toBe('Додај фирму');
 });
 
-test('database seeder creates one demo account per active role on the posao.test domain', function () {
+test('database seeder creates demo accounts on the posao.test domain', function () {
     $this->seed();
 
     expect(User::query()->orderBy('email')->pluck('email')->all())->toBe([
         'admin@posao.test',
         'director@posao.test',
         'employee@posao.test',
+        'marko@posao.test',
         'superadmin@posao.test',
     ]);
 
     expect(User::query()->where('email', 'superadmin@posao.test')->first()->role->value)->toBe('super_admin')
         ->and(User::query()->where('email', 'admin@posao.test')->first()->role->value)->toBe('admin')
         ->and(User::query()->where('email', 'director@posao.test')->first()->role->value)->toBe('director')
-        ->and(User::query()->where('email', 'employee@posao.test')->first()->role->value)->toBe('employee');
+        ->and(User::query()->where('email', 'employee@posao.test')->first()->role->value)->toBe('employee')
+        ->and(User::query()->where('email', 'marko@posao.test')->first()->role->value)->toBe('employee');
 });
 
 test('admin can sign in to the panel with an uppercase email address', function () {
