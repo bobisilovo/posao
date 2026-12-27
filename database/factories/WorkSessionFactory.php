@@ -30,6 +30,7 @@ class WorkSessionFactory extends Factory
             'activity_status' => WorkActivityStatus::Working,
             'arrived_at' => now()->subMinutes(fake()->numberBetween(5, 180)),
             'activity_changed_at' => now(),
+            'activity_periods' => null,
             'arrived_alone' => true,
             'arrived_with' => null,
             'detected_latitude' => $latitude,

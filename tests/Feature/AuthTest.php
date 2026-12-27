@@ -189,6 +189,33 @@ test('staff without an institution or with a wrong password cannot sign in throu
         ->and(auth()->check())->toBeFalse();
 });
 
+test('inactive users cannot sign in through public or admin login', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->inactive()->create();
+    $admin = User::factory()->admin($institution)->inactive()->create();
+
+    $this->from('/login')
+        ->post('/login', [
+            'email' => $employee->email,
+            'password' => 'password',
+        ])
+        ->assertRedirect('/login')
+        ->assertSessionHasErrors('email');
+
+    expect(auth()->check())->toBeFalse();
+
+    $this->from('/admin/login')
+        ->post('/admin/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])
+        ->assertRedirect('/admin/login')
+        ->assertSessionHasErrors('email');
+
+    expect(session('errors')->first('email'))->toBe(__('messages.auth.admin_failed'))
+        ->and(auth()->check())->toBeFalse();
+});
+
 test('authenticated users are redirected away from login while only panel users skip admin login', function () {
     $user = User::factory()->create();
     $superAdmin = User::factory()->superAdmin()->create();

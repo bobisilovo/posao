@@ -20,7 +20,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['first_name', 'last_name', 'email', 'phone', 'address', 'locale', 'password', 'role', 'institution_id'])]
+#[Fillable(['first_name', 'last_name', 'email', 'phone', 'address', 'locale', 'password', 'role', 'institution_id', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasName
 {
@@ -39,7 +39,18 @@ class User extends Authenticatable implements FilamentUser, HasName
             'password' => 'hashed',
             'role' => UserRole::class,
             'institution_id' => 'integer',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) ($this->is_active ?? true);
+    }
+
+    public function hasWorkSessions(): bool
+    {
+        return $this->workSessions()->exists();
     }
 
     /**
@@ -95,7 +106,7 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function canAccessPanel(Panel $panel): bool
     {
-        if (! $this->role->canAccessPanel()) {
+        if (! $this->isActive() || ! $this->role->canAccessPanel()) {
             return false;
         }
 
@@ -132,6 +143,7 @@ class User extends Authenticatable implements FilamentUser, HasName
             $this->getAuthPassword() ?? '',
             $this->role instanceof UserRole ? $this->role->value : (string) $this->role,
             $this->institution_id ?? '',
+            $this->isActive() ? '1' : '0',
         ]));
     }
 
@@ -155,6 +167,28 @@ class User extends Authenticatable implements FilamentUser, HasName
         }
 
         return $query->where('institution_id', $actor->institution_id);
+    }
+
+    /**
+     * Limit a user query to currently active accounts.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Limit a user query to inactive accounts.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeInactive(Builder $query): Builder
+    {
+        return $query->where('is_active', false);
     }
 
     /**

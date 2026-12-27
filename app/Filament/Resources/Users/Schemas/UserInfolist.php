@@ -47,6 +47,13 @@ class UserInfolist
                         TextEntry::make('role')
                             ->label(__('admin.users.fields.role'))
                             ->badge(),
+                        TextEntry::make('is_active')
+                            ->label(__('admin.users.fields.status'))
+                            ->badge()
+                            ->formatStateUsing(fn (bool $state): string => $state
+                                ? __('admin.users.statuses.active')
+                                : __('admin.users.statuses.inactive'))
+                            ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
                         TextEntry::make('institution.name')
                             ->label(__('admin.users.fields.institution'))
                             ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))

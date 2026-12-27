@@ -34,16 +34,35 @@ return [
             'password_confirmation' => 'Potvrda lozinke',
             'password_hint' => 'Ostavite prazno ako ne želite da promenite lozinku.',
             'created_at' => 'Kreiran',
+            'status' => 'Status',
+            'active' => 'Aktivan nalog',
+        ],
+        'statuses' => [
+            'active' => 'Zaposlen',
+            'inactive' => 'Više nije zaposlen',
         ],
         'helpers' => [
             'role_self' => 'Ne možete da promenite sopstvenu ulogu.',
             'institution_auto' => 'Nalog će biti povezan sa vašom firmom.',
+            'self_active_locked' => 'Ne možete da deaktivirate sopstveni nalog.',
+            'active_hint' => 'Isključite kada korisnik više nije zaposlen. Neće moći da se prijavi.',
         ],
         'actions' => [
             'create' => 'Dodaj korisnika',
+            'deactivate' => 'Označi kao neaktivnog',
+            'activate' => 'Vrati nalog u aktivan status',
+            'deactivate_heading' => 'Označi korisnika kao neaktivnog',
+            'deactivate_description' => 'Korisnik više neće moći da se prijavi i biće prikazan samo među neaktivnim korisnicima.',
+            'activate_heading' => 'Aktiviraj korisnika',
+            'activate_description' => 'Korisnik će ponovo moći da se prijavi i biće prikazan među aktivnim zaposlenima.',
         ],
         'pages' => [
             'create' => 'Dodaj korisnika',
+        ],
+        'tabs' => [
+            'all' => 'Svi zaposleni',
+            'active' => 'Aktivni zaposleni',
+            'inactive' => 'Neaktivni korisnici',
         ],
         'filters' => [
             'role' => 'Uloga',
@@ -51,8 +70,12 @@ return [
         'relations' => [
             'work_sessions' => 'Dolasci i odsustva',
         ],
+        'notifications' => [
+            'status_updated' => 'Status korisnika je ažuriran.',
+        ],
         'errors' => [
             'cannot_change_own_role' => 'Ne možete da promenite sopstvenu ulogu.',
+            'cannot_deactivate_self' => 'Ne možete da deaktivirate sopstveni nalog.',
             'role_not_allowed' => 'Nemate dozvolu da dodelite izabranu ulogu.',
             'institution_not_found' => 'Izabrana firma ne postoji.',
             'actor_without_institution' => 'Vaš nalog nije povezan sa firmom.',
@@ -86,6 +109,7 @@ return [
         'sections' => [
             'employee' => 'Zaposleni',
             'arrival' => 'Dolazak',
+            'day_note' => 'Dnevna beleška',
             'location' => 'Lokacija',
             'review' => 'Potvrda',
         ],
@@ -109,6 +133,12 @@ return [
             'rejected_by' => 'Odbio',
             'rejected_at' => 'Vreme odbijanja',
             'rejection_reason' => 'Razlog odbijanja',
+            'day_note' => 'Nabavke i pauze',
+        ],
+        'day_note' => [
+            'entry' => ':activity: :started – :ended',
+            'ongoing' => 'u toku',
+            'empty' => 'Nema zabeleženih nabavki ili pauza.',
         ],
         'statuses' => [
             'pending' => 'Na čekanju',
@@ -208,6 +238,8 @@ return [
             'rejected_by_id' => 'Odbio',
             'rejected_at' => 'Vreme odbijanja',
             'rejection_reason' => 'Razlog odbijanja',
+            'is_active' => 'Aktivan nalog',
+            'activity_periods' => 'Dnevna beleška',
         ],
         'yes' => 'Da',
         'no' => 'Ne',

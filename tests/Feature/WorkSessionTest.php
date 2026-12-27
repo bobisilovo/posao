@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\WorkSession;
 use App\Support\LocationAdjuster;
 use App\Support\Transliteration;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -89,7 +90,9 @@ test('employee arrival is stored as pending with adjusted coordinates', function
         ->assertSee(__('messages.work.pending_notice'))
         ->assertSee(__('messages.work.arrived_with', [
             'with' => Transliteration::forLocale($session->arrived_with),
-        ]));
+        ]))
+        ->assertSee(number_format((float) $session->latitude, 7).', '.number_format((float) $session->longitude, 7))
+        ->assertSee(__('messages.work.location.accuracy', ['meters' => '12.5']));
 });
 
 test('employee can submit a manual address and house number when geolocation fails', function () {
@@ -275,6 +278,75 @@ test('employee can toggle break and errand activities and finish the work day', 
         ->assertSessionHas('error', __('messages.work.errors.session_closed'));
 
     expect($session->refresh()->activity_status)->toBe(WorkActivityStatus::Finished);
+});
+
+test('activity changes record errand and break periods for the day note', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+    $session = WorkSession::factory()->forEmployee($employee)->approved()->create([
+        'arrived_at' => '2026-12-10 08:00:00',
+    ]);
+
+    $this->travelTo('2026-12-10 09:00:00');
+    $this->actingAs($employee)
+        ->patch(route('work.activity', $session), ['activity' => WorkActivityStatus::OnErrand->value])
+        ->assertRedirect(route('home'));
+
+    $this->actingAs($employee)
+        ->get(route('home'))
+        ->assertSee(__('messages.work.day_note.title'))
+        ->assertSee(__('admin.work_sessions.day_note.entry', [
+            'activity' => WorkActivityStatus::OnErrand->getLabel(),
+            'started' => '09:00',
+            'ended' => __('admin.work_sessions.day_note.ongoing'),
+        ]));
+
+    $this->travelTo('2026-12-10 09:25:00');
+    $this->actingAs($employee)
+        ->patch(route('work.activity', $session), ['activity' => WorkActivityStatus::Working->value])
+        ->assertRedirect(route('home'));
+
+    $this->travelTo('2026-12-10 10:00:00');
+    $this->actingAs($employee)
+        ->patch(route('work.activity', $session), ['activity' => WorkActivityStatus::OnBreak->value])
+        ->assertRedirect(route('home'));
+
+    $this->travelTo('2026-12-10 10:15:00');
+    $this->actingAs($employee)
+        ->patch(route('work.activity', $session), ['activity' => WorkActivityStatus::Finished->value])
+        ->assertRedirect(route('home'));
+
+    $session->refresh();
+    $periods = $session->activityPeriods();
+
+    expect($periods)->toHaveCount(2)
+        ->and($periods[0]['status'])->toBe(WorkActivityStatus::OnErrand)
+        ->and($periods[0]['started_at']->format('H:i'))->toBe('09:00')
+        ->and($periods[0]['ended_at']?->format('H:i'))->toBe('09:25')
+        ->and($periods[1]['status'])->toBe(WorkActivityStatus::OnBreak)
+        ->and($periods[1]['started_at']->format('H:i'))->toBe('10:00')
+        ->and($periods[1]['ended_at']?->format('H:i'))->toBe('10:15')
+        ->and($session->finished_at?->format('H:i'))->toBe('10:15');
+
+    $lines = $session->activityNoteLines();
+
+    expect($lines)->toBe([
+        __('admin.work_sessions.day_note.entry', [
+            'activity' => WorkActivityStatus::OnErrand->getLabel(),
+            'started' => '09:00',
+            'ended' => '09:25',
+        ]),
+        __('admin.work_sessions.day_note.entry', [
+            'activity' => WorkActivityStatus::OnBreak->getLabel(),
+            'started' => '10:00',
+            'ended' => '10:15',
+        ]),
+    ]);
+
+    $this->actingAs($employee)
+        ->get(route('home'))
+        ->assertSee($lines[0])
+        ->assertSee($lines[1]);
 });
 
 test('employee cannot change activity on someone elses session', function () {
@@ -490,6 +562,42 @@ test('manual location arrivals show their address in the admin panel', function 
         ->assertSee($displayStreet)
         ->assertSee('12A')
         ->assertSee(__('admin.work_sessions.manual_location'));
+});
+
+test('admin work session details show location imprecision and the day note', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+    $admin = User::factory()->admin($institution)->create();
+    $session = WorkSession::factory()->forEmployee($employee)->create([
+        'location_accuracy' => 12.5,
+    ]);
+
+    $session->transitionActivity(
+        WorkActivityStatus::OnErrand,
+        CarbonImmutable::parse('2026-12-10 09:00:00', config('app.timezone')),
+    );
+    $session->transitionActivity(
+        WorkActivityStatus::Working,
+        CarbonImmutable::parse('2026-12-10 09:25:00', config('app.timezone')),
+    );
+
+    $dayNoteLine = __('admin.work_sessions.day_note.entry', [
+        'activity' => WorkActivityStatus::OnErrand->getLabel(),
+        'started' => '09:00',
+        'ended' => '09:25',
+    ]);
+
+    $this->actingAs($admin)
+        ->get("/admin/work-sessions/{$session->id}")
+        ->assertOk()
+        ->assertSee(__('admin.work_sessions.sections.day_note'))
+        ->assertSee($dayNoteLine)
+        ->assertSee('± 12.5 m');
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListWorkSessions::class)
+        ->assertSee('± 12.5 m');
 });
 
 test('employees cannot access the work sessions admin resource', function () {

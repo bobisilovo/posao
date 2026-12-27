@@ -38,6 +38,18 @@ class PrepareUserAccountData
             ]);
         }
 
+        if (array_key_exists('is_active', $data)) {
+            $isActive = filter_var($data['is_active'], FILTER_VALIDATE_BOOLEAN);
+
+            if ($target?->is($actor) && ! $isActive) {
+                throw ValidationException::withMessages([
+                    'data.is_active' => __('admin.users.errors.cannot_deactivate_self'),
+                ]);
+            }
+
+            $data['is_active'] = $isActive;
+        }
+
         $data['role'] = $role;
         $data['institution_id'] = $this->resolveInstitutionId($role, $data['institution_id'] ?? null, $actor);
 

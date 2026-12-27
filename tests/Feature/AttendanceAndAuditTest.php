@@ -2,6 +2,7 @@
 
 use App\Actions\WorkSessions\ApproveWorkSession;
 use App\Actions\WorkSessions\RejectWorkSession;
+use App\Enums\WorkActivityStatus;
 use App\Filament\Pages\MonthlyAttendance;
 use App\Filament\Resources\Activities\Pages\ListActivities;
 use App\Filament\Resources\Users\Pages\ViewUser;
@@ -60,7 +61,16 @@ test('employee detail page shows arrival and absence history for that employee',
 
     $ownSession = WorkSession::factory()->forEmployee($employee)->approved($admin)->create([
         'arrived_at' => '2026-12-04 08:00:00',
+        'location_accuracy' => 12.5,
     ]);
+    $ownSession->transitionActivity(
+        WorkActivityStatus::OnErrand,
+        CarbonImmutable::parse('2026-12-04 09:00:00', config('app.timezone')),
+    );
+    $ownSession->transitionActivity(
+        WorkActivityStatus::Working,
+        CarbonImmutable::parse('2026-12-04 09:10:00', config('app.timezone')),
+    );
     $colleagueSession = WorkSession::factory()->forEmployee($colleague)->create([
         'arrived_at' => '2026-12-05 08:00:00',
     ]);
@@ -77,6 +87,8 @@ test('employee detail page shows arrival and absence history for that employee',
         'pageClass' => ViewUser::class,
     ])
         ->assertSee(__('admin.users.relations.work_sessions'))
+        ->assertSee('± 12.5 m')
+        ->assertSee($ownSession->activityNoteLines()[0])
         ->assertCanSeeTableRecords([$ownSession])
         ->assertCanNotSeeTableRecords([$colleagueSession, $otherSession]);
 });

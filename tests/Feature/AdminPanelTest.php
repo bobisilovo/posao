@@ -4,8 +4,11 @@ use App\Filament\Resources\Institutions\Pages\CreateInstitution;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Models\Institution;
 use App\Models\User;
+use App\Models\WorkSession;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 test('regular users and employees cannot access the admin panel', function () {
@@ -324,6 +327,82 @@ test('admin can edit a user in their institution and change the role', function 
     expect($target->first_name)->toBe('Izmenjeno')
         ->and($target->role->value)->toBe('employee')
         ->and($target->institution_id)->toBe($institution->id);
+});
+
+test('users list tabs separate active and inactive accounts with counts', function () {
+    $institution = Institution::factory()->create();
+    $otherInstitution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+    $activeEmployee = User::factory()->employee($institution)->create();
+    $inactiveEmployee = User::factory()->employee($institution)->inactive()->create();
+    $otherInactiveEmployee = User::factory()->employee($otherInstitution)->inactive()->create();
+
+    $this->actingAs($admin);
+
+    $component = Livewire::test(ListUsers::class)
+        ->assertCanSeeTableRecords([$admin, $activeEmployee, $inactiveEmployee])
+        ->assertCanNotSeeTableRecords([$otherInactiveEmployee]);
+
+    $tabs = $component->instance()->getTabs();
+
+    expect($tabs['all']->getBadge())->toBe('3')
+        ->and($tabs['active']->getBadge())->toBe('2')
+        ->and($tabs['inactive']->getBadge())->toBe('1');
+
+    $component
+        ->set('activeTab', 'active')
+        ->assertCanSeeTableRecords([$admin, $activeEmployee])
+        ->assertCanNotSeeTableRecords([$inactiveEmployee])
+        ->set('activeTab', 'inactive')
+        ->assertCanSeeTableRecords([$inactiveEmployee])
+        ->assertCanNotSeeTableRecords([$admin, $activeEmployee]);
+});
+
+test('delete is hidden and denied for users with work sessions', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+    $employeeWithSessions = User::factory()->employee($institution)->create();
+    $employeeWithoutSessions = User::factory()->employee($institution)->create();
+    WorkSession::factory()->forEmployee($employeeWithSessions)->create();
+
+    expect(Gate::forUser($admin)->allows('delete', $employeeWithSessions))->toBeFalse()
+        ->and(Gate::forUser($admin)->allows('delete', $employeeWithoutSessions))->toBeTrue();
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListUsers::class)
+        ->assertTableActionHidden('delete', $employeeWithSessions)
+        ->assertTableActionVisible('delete', $employeeWithoutSessions);
+
+    Livewire::test(EditUser::class, ['record' => $employeeWithSessions->getRouteKey()])
+        ->assertActionHidden('delete');
+
+    Livewire::test(EditUser::class, ['record' => $employeeWithoutSessions->getRouteKey()])
+        ->assertActionVisible('delete');
+});
+
+test('admin can mark a user as no longer employed from the user page', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(ViewUser::class, ['record' => $employee->getRouteKey()])
+        ->assertActionVisible('toggleEmploymentStatus')
+        ->callAction('toggleEmploymentStatus');
+
+    expect($employee->refresh()->is_active)->toBeFalse()
+        ->and($employee->isActive())->toBeFalse();
+
+    Livewire::test(ViewUser::class, ['record' => $employee->getRouteKey()])
+        ->callAction('toggleEmploymentStatus');
+
+    expect($employee->refresh()->is_active)->toBeTrue()
+        ->and($employee->isActive())->toBeTrue();
+
+    Livewire::test(ViewUser::class, ['record' => $admin->getRouteKey()])
+        ->assertActionHidden('toggleEmploymentStatus');
 });
 
 test('super admin can create an institution through the filament form', function () {

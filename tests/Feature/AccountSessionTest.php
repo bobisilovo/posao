@@ -92,6 +92,26 @@ test('forced logout keeps the selected locale', function () {
     $this->assertGuest();
 });
 
+test('sessions are invalidated when the account is deactivated externally', function () {
+    $institution = Institution::factory()->create();
+
+    foreach ([
+        [User::factory()->admin($institution)->create(), '/admin', route('filament.admin.auth.login')],
+        [User::factory()->employee($institution)->create(), route('profile.edit'), route('login')],
+    ] as [$user, $path, $loginUrl]) {
+        $this->actingAs($user)
+            ->get($path)
+            ->assertOk();
+
+        $user->forceFill(['is_active' => false])->save();
+
+        $this->get($path)
+            ->assertRedirect($loginUrl);
+
+        $this->assertGuest();
+    }
+});
+
 test('admin sessions are sent back to the admin login when account access changes', function () {
     $institution = Institution::factory()->create();
     $otherInstitution = Institution::factory()->create();

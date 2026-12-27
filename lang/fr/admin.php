@@ -34,16 +34,35 @@ return [
             'password_confirmation' => 'Confirmation du mot de passe',
             'password_hint' => 'Laissez vide pour conserver le mot de passe actuel.',
             'created_at' => 'Créé le',
+            'status' => 'Statut',
+            'active' => 'Compte actif',
+        ],
+        'statuses' => [
+            'active' => 'Employé',
+            'inactive' => 'Ne travaille plus',
         ],
         'helpers' => [
             'role_self' => 'Vous ne pouvez pas modifier votre propre rôle.',
             'institution_auto' => 'Le compte sera lié à votre entreprise.',
+            'self_active_locked' => 'Vous ne pouvez pas désactiver votre propre compte.',
+            'active_hint' => 'Désactivez lorsque l’utilisateur ne travaille plus. Il ne pourra plus se connecter.',
         ],
         'actions' => [
             'create' => 'Ajouter un utilisateur',
+            'deactivate' => 'Marquer comme ne travaillant plus',
+            'activate' => 'Réactiver le compte',
+            'deactivate_heading' => 'Marquer l’utilisateur comme ne travaillant plus',
+            'deactivate_description' => 'L’utilisateur ne pourra plus se connecter et n’apparaîtra que parmi les utilisateurs inactifs.',
+            'activate_heading' => 'Réactiver l’utilisateur',
+            'activate_description' => 'L’utilisateur pourra de nouveau se connecter et apparaîtra parmi les employés actifs.',
         ],
         'pages' => [
             'create' => 'Ajouter un utilisateur',
+        ],
+        'tabs' => [
+            'all' => 'Tous les employés',
+            'active' => 'Employés actifs',
+            'inactive' => 'Utilisateurs inactifs',
         ],
         'filters' => [
             'role' => 'Rôle',
@@ -51,8 +70,12 @@ return [
         'relations' => [
             'work_sessions' => 'Arrivées et absences',
         ],
+        'notifications' => [
+            'status_updated' => 'Statut de l’utilisateur mis à jour.',
+        ],
         'errors' => [
             'cannot_change_own_role' => 'Vous ne pouvez pas modifier votre propre rôle.',
+            'cannot_deactivate_self' => 'Vous ne pouvez pas désactiver votre propre compte.',
             'role_not_allowed' => 'Vous n’êtes pas autorisé(e) à attribuer le rôle sélectionné.',
             'institution_not_found' => 'L’entreprise sélectionnée n’existe pas.',
             'actor_without_institution' => 'Votre compte n’est lié à aucune entreprise.',
@@ -86,6 +109,7 @@ return [
         'sections' => [
             'employee' => 'Employé',
             'arrival' => 'Arrivée',
+            'day_note' => 'Note du jour',
             'location' => 'Localisation',
             'review' => 'Validation',
         ],
@@ -109,6 +133,12 @@ return [
             'rejected_by' => 'Refusé par',
             'rejected_at' => 'Heure de refus',
             'rejection_reason' => 'Motif du refus',
+            'day_note' => 'Courses et pauses',
+        ],
+        'day_note' => [
+            'entry' => ':activity : :started – :ended',
+            'ongoing' => 'en cours',
+            'empty' => 'Aucune course ni pause enregistrée.',
         ],
         'statuses' => [
             'pending' => 'En attente',
@@ -208,6 +238,8 @@ return [
             'rejected_by_id' => 'Refusé par',
             'rejected_at' => 'Heure de refus',
             'rejection_reason' => 'Motif du refus',
+            'is_active' => 'Compte actif',
+            'activity_periods' => 'Note du jour',
         ],
         'yes' => 'Oui',
         'no' => 'Non',

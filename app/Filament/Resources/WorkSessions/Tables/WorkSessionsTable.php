@@ -66,12 +66,13 @@ class WorkSessionsTable
                     ->sortable(),
                 TextColumn::make('location_summary')
                     ->label(__('admin.work_sessions.fields.location'))
-                    ->getStateUsing(fn (WorkSession $record): string => $record->usesManualLocation()
-                        ? Transliteration::forLocale(trim(($record->manual_street ?? '').' '.($record->manual_house_number ?? '')))
-                        : ($record->latitude !== null && $record->longitude !== null
-                            ? number_format((float) $record->latitude, 7).', '.number_format((float) $record->longitude, 7)
-                            : '-'))
+                    ->getStateUsing(fn (WorkSession $record): string => $record->locationSummary())
                     ->placeholder('-'),
+                TextColumn::make('location_accuracy')
+                    ->label(__('admin.work_sessions.fields.location_accuracy'))
+                    ->getStateUsing(fn (WorkSession $record): ?string => $record->accuracyLabel())
+                    ->placeholder('-')
+                    ->toggleable(),
                 TextColumn::make('finished_at')
                     ->label(__('admin.work_sessions.fields.finished_at'))
                     ->dateTime('d.m.Y H:i')

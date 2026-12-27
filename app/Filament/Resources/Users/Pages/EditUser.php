@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Actions\Accounts\PrepareUserAccountData;
+use App\Filament\Resources\Users\Actions\UserEmploymentStatusActions;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
@@ -28,7 +29,9 @@ class EditUser extends EditRecord
     {
         return [
             ViewAction::make(),
-            DeleteAction::make(),
+            UserEmploymentStatusActions::toggle(),
+            DeleteAction::make()
+                ->visible(fn (User $record): bool => ! $record->hasWorkSessions()),
         ];
     }
 }

@@ -1,6 +1,12 @@
 @php
     $employee = auth()->user();
     $activity = $activeSession?->activity_status;
+    $activeLocation = $activeSession?->locationSummary();
+    $activeManualAddress = $activeSession?->usesManualLocation()
+        ? trim(\App\Support\Transliteration::forLocale($activeSession->manual_street).' '.$activeSession->manual_house_number)
+        : null;
+    $activeAccuracy = $activeSession?->accuracyValue();
+    $activeNoteLines = $activeSession?->activityNoteLines() ?? [];
     $institutionName = $employee->institution
         ? \App\Support\Transliteration::forLocale($employee->institution->name)
         : null;
@@ -53,11 +59,27 @@
                     {{ __('messages.work.arrived_with', ['with' => $activeSession->arrived_alone ? __('messages.work.alone') : \App\Support\Transliteration::forLocale($activeSession->arrived_with)]) }}
                 </p>
                 @if ($activeSession->usesManualLocation())
-                    <p class="mt-1 text-sm text-slate-600">
-                        {{ __('messages.work.location.manual_summary', [
-                            'address' => trim(\App\Support\Transliteration::forLocale($activeSession->manual_street).' '.$activeSession->manual_house_number),
-                        ]) }}
+                    <p class="mx-auto mt-3 inline-block rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                        {{ __('messages.work.location.manual_summary', ['address' => $activeManualAddress]) }}
                     </p>
+                @elseif ($activeLocation !== '-')
+                    <p class="mx-auto mt-3 inline-block rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                        <span class="font-semibold">{{ __('messages.work.location.label') }}:</span>
+                        {{ $activeLocation }}
+                        @if ($activeAccuracy !== null)
+                            &middot; {{ __('messages.work.location.accuracy', ['meters' => $activeAccuracy]) }}
+                        @endif
+                    </p>
+                @endif
+                @if ($activeNoteLines !== [])
+                    <div class="mx-auto mt-3 max-w-md rounded-lg bg-slate-50 px-3 py-2 text-left text-xs text-slate-700">
+                        <p class="font-semibold">{{ __('messages.work.day_note.title') }}</p>
+                        <ul class="mt-1 space-y-0.5">
+                            @foreach ($activeNoteLines as $line)
+                                <li>{{ $line }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
             </div>
 
@@ -394,6 +416,37 @@
                             </span>
                         </div>
 
+                        @php
+                            $historyLocation = $historySession->locationSummary();
+                            $historyManualAddress = $historySession->usesManualLocation()
+                                ? trim(\App\Support\Transliteration::forLocale($historySession->manual_street).' '.$historySession->manual_house_number)
+                                : null;
+                            $historyAccuracy = $historySession->accuracyValue();
+                            $historyNoteLines = $historySession->activityNoteLines();
+                        @endphp
+                        @if ($historySession->usesManualLocation())
+                            <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                                {{ __('messages.work.location.manual_summary', ['address' => $historyManualAddress]) }}
+                            </p>
+                        @elseif ($historyLocation !== '-')
+                            <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                                <span class="font-semibold">{{ __('messages.work.location.label') }}:</span>
+                                {{ $historyLocation }}
+                                @if ($historyAccuracy !== null)
+                                    &middot; {{ __('messages.work.location.accuracy', ['meters' => $historyAccuracy]) }}
+                                @endif
+                            </p>
+                        @endif
+                        @if ($historyNoteLines !== [])
+                            <div class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                                <p class="font-semibold">{{ __('messages.work.day_note.title') }}</p>
+                                <ul class="mt-1 space-y-0.5">
+                                    @foreach ($historyNoteLines as $line)
+                                        <li>{{ $line }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         @if ($historySession->isRejected() && $historySession->rejection_reason)
                             <p class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-900">
                                 <span class="font-semibold">{{ __('messages.work.history.rejection_reason') }}:</span>

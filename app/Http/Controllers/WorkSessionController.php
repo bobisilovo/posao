@@ -102,16 +102,7 @@ class WorkSessionController extends Controller
                 ->with('error', __('messages.work.errors.session_closed'));
         }
 
-        $attributes = [
-            'activity_status' => $activity,
-            'activity_changed_at' => now(),
-        ];
-
-        if ($activity === WorkActivityStatus::Finished) {
-            $attributes['finished_at'] = now();
-        }
-
-        $workSession->forceFill($attributes)->save();
+        $workSession->transitionActivity($activity);
 
         return redirect()
             ->route('home')

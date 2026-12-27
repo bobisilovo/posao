@@ -57,6 +57,17 @@ class WorkSessionInfolist
                     ->columns(2)
                     ->columnSpanFull(),
 
+                Section::make(__('admin.work_sessions.sections.day_note'))
+                    ->schema([
+                        TextEntry::make('day_note')
+                            ->label(__('admin.work_sessions.fields.day_note'))
+                            ->getStateUsing(fn (WorkSession $record): array => $record->activityNoteLines())
+                            ->listWithLineBreaks()
+                            ->placeholder(__('admin.work_sessions.day_note.empty'))
+                            ->columnSpanFull(),
+                    ])
+                    ->columnSpanFull(),
+
                 Section::make(__('admin.work_sessions.sections.location'))
                     ->schema([
                         TextEntry::make('detected_location')
@@ -74,7 +85,7 @@ class WorkSessionInfolist
                             )),
                         TextEntry::make('location_accuracy')
                             ->label(__('admin.work_sessions.fields.location_accuracy'))
-                            ->suffix(' m')
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->accuracyLabel())
                             ->placeholder('-'),
                         TextEntry::make('location_adjustment')
                             ->label(__('admin.work_sessions.fields.location_adjustment'))

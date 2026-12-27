@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Transliteration;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -90,6 +91,14 @@ class UserForm
                             ->visible(fn (Get $get): bool => $actor->role === UserRole::SuperAdmin
                                 && self::roleFromState($get('role')) !== UserRole::SuperAdmin)
                             ->required(fn (Get $get): bool => self::roleFromState($get('role'))?->requiresInstitution() ?? false),
+
+                        Toggle::make('is_active')
+                            ->label(__('admin.users.fields.active'))
+                            ->helperText(fn (?User $record): string => $record?->is($actor)
+                                ? __('admin.users.helpers.self_active_locked')
+                                : __('admin.users.helpers.active_hint'))
+                            ->default(true)
+                            ->disabled(fn (?User $record): bool => $record?->is($actor) ?? false),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

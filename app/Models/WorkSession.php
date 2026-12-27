@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\UserRole;
 use App\Enums\WorkActivityStatus;
 use App\Enums\WorkSessionStatus;
+use App\Support\Transliteration;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\WorkSessionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'arrived_at',
     'finished_at',
     'activity_changed_at',
+    'activity_periods',
     'arrived_alone',
     'arrived_with',
     'detected_latitude',
@@ -50,6 +53,7 @@ class WorkSession extends Model
             'arrived_at' => 'datetime',
             'finished_at' => 'datetime',
             'activity_changed_at' => 'datetime',
+            'activity_periods' => 'array',
             'approved_at' => 'datetime',
             'rejected_at' => 'datetime',
             'arrived_alone' => 'boolean',
@@ -171,5 +175,132 @@ class WorkSession extends Model
         $end = $this->finished_at ?? $at ?? now();
 
         return max(0, $end->getTimestamp() - $this->arrived_at->getTimestamp());
+    }
+
+    /**
+     * Move the session to a new activity status and record errand/break intervals.
+     */
+    public function transitionActivity(WorkActivityStatus $activity, ?CarbonInterface $at = null): void
+    {
+        if ($this->activity_status === $activity) {
+            return;
+        }
+
+        $at ??= now();
+        $timestamp = $at->toIso8601String();
+        $periods = is_array($this->activity_periods) ? $this->activity_periods : [];
+
+        foreach ($periods as $index => $period) {
+            if (is_array($period) && ($period['ended_at'] ?? null) === null) {
+                $periods[$index]['ended_at'] = $timestamp;
+            }
+        }
+
+        if (in_array($activity, [WorkActivityStatus::OnErrand, WorkActivityStatus::OnBreak], true)) {
+            $periods[] = [
+                'status' => $activity->value,
+                'started_at' => $timestamp,
+                'ended_at' => null,
+            ];
+        }
+
+        $attributes = [
+            'activity_status' => $activity,
+            'activity_changed_at' => $at,
+            'activity_periods' => $periods,
+        ];
+
+        if ($activity === WorkActivityStatus::Finished) {
+            $attributes['finished_at'] = $at;
+        }
+
+        $this->forceFill($attributes)->save();
+    }
+
+    /**
+     * @return list<array{status: WorkActivityStatus, started_at: CarbonImmutable, ended_at: ?CarbonImmutable}>
+     */
+    public function activityPeriods(): array
+    {
+        $periods = $this->activity_periods;
+
+        if (! is_array($periods)) {
+            return [];
+        }
+
+        $normalized = [];
+
+        foreach ($periods as $period) {
+            if (! is_array($period) || ! isset($period['status'], $period['started_at'])) {
+                continue;
+            }
+
+            $status = WorkActivityStatus::tryFrom((string) $period['status']);
+
+            if ($status === null || ! in_array($status, [WorkActivityStatus::OnErrand, WorkActivityStatus::OnBreak], true)) {
+                continue;
+            }
+
+            try {
+                $startedAt = CarbonImmutable::parse((string) $period['started_at'])->timezone(config('app.timezone'));
+                $endedAt = isset($period['ended_at'])
+                    ? CarbonImmutable::parse((string) $period['ended_at'])->timezone(config('app.timezone'))
+                    : null;
+            } catch (\Throwable) {
+                continue;
+            }
+
+            $normalized[] = [
+                'status' => $status,
+                'started_at' => $startedAt,
+                'ended_at' => $endedAt,
+            ];
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function activityNoteLines(): array
+    {
+        return array_map(
+            fn (array $period): string => __('admin.work_sessions.day_note.entry', [
+                'activity' => $period['status']->getLabel(),
+                'started' => $period['started_at']->format('H:i'),
+                'ended' => $period['ended_at']?->format('H:i') ?? __('admin.work_sessions.day_note.ongoing'),
+            ]),
+            $this->activityPeriods(),
+        );
+    }
+
+    public function locationSummary(): string
+    {
+        if ($this->usesManualLocation()) {
+            return Transliteration::forLocale(trim(($this->manual_street ?? '').' '.($this->manual_house_number ?? '')));
+        }
+
+        if ($this->latitude === null || $this->longitude === null) {
+            return '-';
+        }
+
+        return number_format((float) $this->latitude, 7).', '.number_format((float) $this->longitude, 7);
+    }
+
+    public function accuracyValue(): ?string
+    {
+        if ($this->location_accuracy === null) {
+            return null;
+        }
+
+        return rtrim(rtrim(number_format((float) $this->location_accuracy, 1, '.', ''), '0'), '.');
+    }
+
+    public function accuracyLabel(): ?string
+    {
+        $value = $this->accuracyValue();
+
+        return $value === null ? null : '± '.$value.' m';
     }
 }

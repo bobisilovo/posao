@@ -111,13 +111,14 @@ return [
         ],
         'location' => [
             'title' => 'Vaša lokacija',
+            'label' => 'Lokacija',
             'requesting' => 'Tražimo vašu lokaciju...',
             'found' => 'Pronašli smo vašu lokaciju. Da li je tačna?',
             'unavailable' => 'Nije moguće doći do lokacije. Proverite dozvolu za lokaciju ili upišite adresu ručno.',
             'manual_help' => 'Ako uređaj ne može da pronađe lokaciju, upišite ulicu i broj. Nadređeni će ručno proveriti unos.',
             'manual_summary' => 'Lokacija (ručno): :address',
             'coordinates' => 'Koordinate: :coordinates',
-            'accuracy' => 'Tačnost: oko :meters m',
+            'accuracy' => 'Nepreciznost lokacije: ±:meters m',
             'accurate' => 'Da, lokacija je tačna',
             'not_accurate' => 'Nije tačna — promeni',
             'adjust_help' => 'Pomerite lokaciju ako ste u zatvorenom prostoru. Ulica pomera približno 80 m, a broj približno 8 m.',
@@ -134,6 +135,9 @@ return [
             'confirm_adjusted' => 'Potvrdi ovu lokaciju',
             'confirmed' => 'Lokacija je potvrđena: :coordinates',
             'confirmed_adjusted' => 'Potvrđena je korigovana lokacija: :coordinates',
+        ],
+        'day_note' => [
+            'title' => 'Dnevna beleška',
         ],
         'flash' => [
             'arrived' => 'Dolazak je poslat na potvrdu.',

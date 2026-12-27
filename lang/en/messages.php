@@ -111,13 +111,14 @@ return [
         ],
         'location' => [
             'title' => 'Your location',
+            'label' => 'Location',
             'requesting' => 'Locating you...',
             'found' => 'We found your location. Is it correct?',
             'unavailable' => 'Unable to get your location. Check location permission or enter the address manually.',
             'manual_help' => 'If the device cannot find your location, enter the street and number. A supervisor will review it manually.',
             'manual_summary' => 'Location (manual): :address',
             'coordinates' => 'Coordinates: :coordinates',
-            'accuracy' => 'Accuracy: about :meters m',
+            'accuracy' => 'Location imprecision: ±:meters m',
             'accurate' => 'Yes, the location is correct',
             'not_accurate' => 'Not correct — change',
             'adjust_help' => 'Move the location if you are indoors. A street shifts it about 80 m and a house number about 8 m.',
@@ -134,6 +135,9 @@ return [
             'confirm_adjusted' => 'Confirm this location',
             'confirmed' => 'Location confirmed: :coordinates',
             'confirmed_adjusted' => 'Adjusted location confirmed: :coordinates',
+        ],
+        'day_note' => [
+            'title' => 'Day note',
         ],
         'flash' => [
             'arrived' => 'Your arrival has been sent for approval.',

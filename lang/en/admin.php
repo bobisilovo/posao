@@ -34,16 +34,35 @@ return [
             'password_confirmation' => 'Confirm password',
             'password_hint' => 'Leave blank to keep the current password.',
             'created_at' => 'Created',
+            'status' => 'Status',
+            'active' => 'Active account',
+        ],
+        'statuses' => [
+            'active' => 'Employed',
+            'inactive' => 'No longer employed',
         ],
         'helpers' => [
             'role_self' => 'You cannot change your own role.',
             'institution_auto' => 'The account will be linked to your company.',
+            'self_active_locked' => 'You cannot deactivate your own account.',
+            'active_hint' => 'Turn this off when the user is no longer employed. They will not be able to sign in.',
         ],
         'actions' => [
             'create' => 'Add user',
+            'deactivate' => 'Mark as no longer employed',
+            'activate' => 'Reactivate account',
+            'deactivate_heading' => 'Mark user as no longer employed',
+            'deactivate_description' => 'The user will no longer be able to sign in and will appear only under inactive users.',
+            'activate_heading' => 'Reactivate user',
+            'activate_description' => 'The user will be able to sign in again and will appear among active employees.',
         ],
         'pages' => [
             'create' => 'Add user',
+        ],
+        'tabs' => [
+            'all' => 'All employees',
+            'active' => 'Active employees',
+            'inactive' => 'Inactive users',
         ],
         'filters' => [
             'role' => 'Role',
@@ -51,8 +70,12 @@ return [
         'relations' => [
             'work_sessions' => 'Arrivals and absences',
         ],
+        'notifications' => [
+            'status_updated' => 'User status updated.',
+        ],
         'errors' => [
             'cannot_change_own_role' => 'You cannot change your own role.',
+            'cannot_deactivate_self' => 'You cannot deactivate your own account.',
             'role_not_allowed' => 'You are not allowed to assign the selected role.',
             'institution_not_found' => 'The selected company does not exist.',
             'actor_without_institution' => 'Your account is not linked to a company.',
@@ -86,6 +109,7 @@ return [
         'sections' => [
             'employee' => 'Employee',
             'arrival' => 'Arrival',
+            'day_note' => 'Day note',
             'location' => 'Location',
             'review' => 'Approval',
         ],
@@ -109,6 +133,12 @@ return [
             'rejected_by' => 'Rejected by',
             'rejected_at' => 'Rejected at',
             'rejection_reason' => 'Reason for rejection',
+            'day_note' => 'Errands and breaks',
+        ],
+        'day_note' => [
+            'entry' => ':activity: :started – :ended',
+            'ongoing' => 'in progress',
+            'empty' => 'No errands or breaks recorded.',
         ],
         'statuses' => [
             'pending' => 'Pending',
@@ -208,6 +238,8 @@ return [
             'rejected_by_id' => 'Rejected by',
             'rejected_at' => 'Rejected at',
             'rejection_reason' => 'Rejection reason',
+            'is_active' => 'Active account',
+            'activity_periods' => 'Day note',
         ],
         'yes' => 'Yes',
         'no' => 'No',

@@ -45,6 +45,14 @@ class UsersTable
                     ->label(__('admin.users.fields.role'))
                     ->badge()
                     ->sortable(),
+                TextColumn::make('is_active')
+                    ->label(__('admin.users.fields.status'))
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state
+                        ? __('admin.users.statuses.active')
+                        : __('admin.users.statuses.inactive'))
+                    ->color(fn (bool $state): string => $state ? 'success' : 'danger')
+                    ->sortable(),
                 TextColumn::make('institution.name')
                     ->label(__('admin.users.fields.institution'))
                     ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
@@ -85,7 +93,8 @@ class UsersTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->visible(fn (User $record): bool => ! $record->hasWorkSessions()),
             ])
             ->toolbarActions([]);
     }

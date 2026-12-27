@@ -25,6 +25,7 @@ class AdminLoginRequest extends LoginRequest
 
         if (
             ! $user instanceof User
+            || ! $user->isActive()
             || ! $provider->validateCredentials($user, $credentials)
             || ! $user->canAccessPanel(Filament::getPanel('admin'))
         ) {

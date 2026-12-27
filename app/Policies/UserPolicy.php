@@ -46,7 +46,7 @@ class UserPolicy
 
     public function delete(User $actor, User $target): bool
     {
-        if ($actor->is($target)) {
+        if ($actor->is($target) || $target->hasWorkSessions()) {
             return false;
         }
 

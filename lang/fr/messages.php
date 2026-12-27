@@ -111,13 +111,14 @@ return [
         ],
         'location' => [
             'title' => 'Votre localisation',
+            'label' => 'Localisation',
             'requesting' => 'Recherche de votre localisation...',
             'found' => 'Nous avons trouvé votre localisation. Est-elle correcte ?',
             'unavailable' => 'Impossible d’obtenir votre localisation. Vérifiez l’autorisation de localisation ou saisissez l’adresse manuellement.',
             'manual_help' => 'Si l’appareil ne peut pas trouver votre localisation, saisissez la rue et le numéro. Un responsable vérifiera la saisie manuellement.',
             'manual_summary' => 'Localisation (manuelle) : :address',
             'coordinates' => 'Coordonnées : :coordinates',
-            'accuracy' => 'Précision : environ :meters m',
+            'accuracy' => 'Imprécision de la localisation : ±:meters m',
             'accurate' => 'Oui, la localisation est correcte',
             'not_accurate' => 'Pas correcte — modifier',
             'adjust_help' => 'Déplacez la localisation si vous êtes à l’intérieur. Une rue correspond à environ 80 m et un numéro à environ 8 m.',
@@ -134,6 +135,9 @@ return [
             'confirm_adjusted' => 'Confirmer cette localisation',
             'confirmed' => 'Localisation confirmée : :coordinates',
             'confirmed_adjusted' => 'Localisation ajustée confirmée : :coordinates',
+        ],
+        'day_note' => [
+            'title' => 'Note du jour',
         ],
         'flash' => [
             'arrived' => 'Votre arrivée a été envoyée pour validation.',
