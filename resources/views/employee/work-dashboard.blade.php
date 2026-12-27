@@ -357,4 +357,52 @@
             </div>
         @endif
     @endif
+
+    <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" data-arrival-history>
+        <h2 class="text-lg font-bold tracking-tight text-slate-900">{{ __('messages.work.history.title') }}</h2>
+        <p class="mt-1 text-sm text-slate-600">{{ __('messages.work.history.subtitle') }}</p>
+
+        @if ($arrivalHistory->isEmpty())
+            <p class="mt-4 text-sm text-slate-500">{{ __('messages.work.history.empty') }}</p>
+        @else
+            <ul class="mt-4 divide-y divide-slate-200">
+                @foreach ($arrivalHistory as $historySession)
+                    @php
+                        $historyStatusClasses = match ($historySession->approval_status) {
+                            \App\Enums\WorkSessionStatus::Pending => 'bg-amber-100 text-amber-800',
+                            \App\Enums\WorkSessionStatus::Approved => 'bg-emerald-100 text-emerald-800',
+                            \App\Enums\WorkSessionStatus::Rejected => 'bg-rose-100 text-rose-800',
+                            default => 'bg-slate-100 text-slate-700',
+                        };
+                    @endphp
+                    <li class="py-3 first:pt-0 last:pb-0" data-arrival-history-item>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">
+                                    {{ $historySession->arrived_at->format('d.m.Y H:i') }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-slate-500">
+                                    {{ __('messages.work.arrived_with', ['with' => $historySession->arrived_alone ? __('messages.work.alone') : \App\Support\Transliteration::forLocale($historySession->arrived_with)]) }}
+                                    @if ($historySession->finished_at)
+                                        &middot;
+                                        {{ __('messages.work.history.finished_at') }}: {{ $historySession->finished_at->format('H:i') }}
+                                    @endif
+                                </p>
+                            </div>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $historyStatusClasses }}">
+                                {{ $historySession->approval_status->getLabel() }}
+                            </span>
+                        </div>
+
+                        @if ($historySession->isRejected() && $historySession->rejection_reason)
+                            <p class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-900">
+                                <span class="font-semibold">{{ __('messages.work.history.rejection_reason') }}:</span>
+                                {{ $historySession->rejection_reason }}
+                            </p>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
 </section>

@@ -14,17 +14,23 @@ class HomeController extends Controller
         $user = $request->user();
         $activeSession = null;
         $latestSession = null;
+        $arrivalHistory = collect();
         $showStartForm = false;
 
         if ($user instanceof User && $user->role === UserRole::Employee) {
             $activeSession = $user->activeWorkSession();
             $latestSession = $activeSession ?? $user->latestWorkSession();
+            $arrivalHistory = $user->workSessions()
+                ->latest('arrived_at')
+                ->latest('id')
+                ->get();
             $showStartForm = $request->boolean('start') && $activeSession === null;
         }
 
         return view('home', [
             'activeSession' => $activeSession,
             'latestSession' => $latestSession,
+            'arrivalHistory' => $arrivalHistory,
             'showStartForm' => $showStartForm,
         ]);
     }

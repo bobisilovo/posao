@@ -153,6 +153,15 @@ return [
             'location_required' => 'Потврдите своју локацију пре слања.',
             'manual_location_required' => 'Упишите улицу и број локације.',
         ],
+        'history' => [
+            'title' => 'Моје пријаве',
+            'subtitle' => 'Сви ваши доласци и њихов статус.',
+            'empty' => 'Још немате послатих пријава.',
+            'arrived_at' => 'Долазак',
+            'finished_at' => 'Завршетак',
+            'status' => 'Статус',
+            'rejection_reason' => 'Разлог одбијања',
+        ],
     ],
 
     'profile' => [

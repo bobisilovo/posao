@@ -153,6 +153,15 @@ return [
             'location_required' => 'Confirmez votre localisation avant d’envoyer.',
             'manual_location_required' => 'Saisissez la rue et le numéro.',
         ],
+        'history' => [
+            'title' => 'Mes arrivées',
+            'subtitle' => 'Toutes vos arrivées et leur statut.',
+            'empty' => 'Vous n’avez encore envoyé aucune arrivée.',
+            'arrived_at' => 'Arrivée',
+            'finished_at' => 'Fin',
+            'status' => 'Statut',
+            'rejection_reason' => 'Motif du refus',
+        ],
     ],
 
     'profile' => [

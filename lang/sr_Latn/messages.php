@@ -153,6 +153,15 @@ return [
             'location_required' => 'Potvrdite svoju lokaciju pre slanja.',
             'manual_location_required' => 'Upišite ulicu i broj lokacije.',
         ],
+        'history' => [
+            'title' => 'Moje prijave',
+            'subtitle' => 'Svi vaši dolasci i njihov status.',
+            'empty' => 'Još nemate poslatih prijava.',
+            'arrived_at' => 'Dolazak',
+            'finished_at' => 'Završetak',
+            'status' => 'Status',
+            'rejection_reason' => 'Razlog odbijanja',
+        ],
     ],
 
     'profile' => [

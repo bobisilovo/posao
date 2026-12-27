@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Institution;
+use App\Models\User;
+use App\Models\WorkSession;
 use App\Notifications\FilamentResetPasswordNotification;
+use App\Observers\ActivityObserver;
 use Filament\Auth\Notifications\ResetPassword as FilamentResetPasswordNotificationContract;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
@@ -42,5 +46,9 @@ class AppServiceProvider extends ServiceProvider
                 ? route('filament.admin.auth.login')
                 : route('login'),
         );
+
+        User::observe(ActivityObserver::class);
+        Institution::observe(ActivityObserver::class);
+        WorkSession::observe(ActivityObserver::class);
     }
 }

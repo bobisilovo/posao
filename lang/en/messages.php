@@ -153,6 +153,15 @@ return [
             'location_required' => 'Confirm your location before submitting.',
             'manual_location_required' => 'Enter the street and house number.',
         ],
+        'history' => [
+            'title' => 'My arrivals',
+            'subtitle' => 'All your arrivals and their status.',
+            'empty' => 'You have not submitted any arrivals yet.',
+            'arrived_at' => 'Arrival',
+            'finished_at' => 'Finished',
+            'status' => 'Status',
+            'rejection_reason' => 'Reason for rejection',
+        ],
     ],
 
     'profile' => [
