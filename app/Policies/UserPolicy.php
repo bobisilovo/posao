@@ -23,7 +23,7 @@ class UserPolicy
 
     public function create(User $actor): bool
     {
-        return in_array($actor->role, [UserRole::SuperAdmin, UserRole::Admin, UserRole::Employee], true)
+        return in_array($actor->role, [UserRole::SuperAdmin, UserRole::Admin, UserRole::Director], true)
             && ($actor->role === UserRole::SuperAdmin || $actor->institution_id !== null);
     }
 

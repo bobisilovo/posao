@@ -28,8 +28,8 @@ return [
             'phone' => 'Телефон',
             'address' => 'Адреса',
             'role' => 'Улога',
-            'institution' => 'Институција',
-            'institution_placeholder' => 'Без институције (није обавезно)',
+            'institution' => 'Фирма',
+            'institution_placeholder' => 'Без фирме (није обавезно)',
             'password' => 'Лозинка',
             'password_confirmation' => 'Потврда лозинке',
             'password_hint' => 'Оставите празно ако не желите да промените лозинку.',
@@ -37,7 +37,7 @@ return [
         ],
         'helpers' => [
             'role_self' => 'Не можете да промените сопствену улогу.',
-            'institution_auto' => 'Налог ће бити повезан са вашом институцијом.',
+            'institution_auto' => 'Налог ће бити повезан са вашом фирмом.',
         ],
         'filters' => [
             'role' => 'Улога',
@@ -45,16 +45,16 @@ return [
         'errors' => [
             'cannot_change_own_role' => 'Не можете да промените сопствену улогу.',
             'role_not_allowed' => 'Немате дозволу да доделите изабрану улогу.',
-            'institution_not_found' => 'Изабрана институција не постоји.',
-            'actor_without_institution' => 'Ваш налог није повезан са институцијом.',
+            'institution_not_found' => 'Изабрана фирма не постоји.',
+            'actor_without_institution' => 'Ваш налог није повезан са фирмом.',
         ],
     ],
 
     'institutions' => [
-        'singular' => 'Институција',
-        'plural' => 'Институције',
+        'singular' => 'Фирма',
+        'plural' => 'Фирме',
         'sections' => [
-            'details' => 'Подаци о институцији',
+            'details' => 'Подаци о фирми',
         ],
         'fields' => [
             'name' => 'Назив',
@@ -65,10 +65,76 @@ return [
         ],
     ],
 
+    'work_sessions' => [
+        'singular' => 'Долазак',
+        'plural' => 'Доласци',
+        'sections' => [
+            'employee' => 'Запослени',
+            'arrival' => 'Долазак',
+            'location' => 'Локација',
+            'review' => 'Потврда',
+        ],
+        'fields' => [
+            'employee' => 'Запослени',
+            'institution' => 'Фирма',
+            'approval_status' => 'Статус',
+            'activity_status' => 'Активност',
+            'arrived_at' => 'Време доласка',
+            'finished_at' => 'Време завршетка',
+            'arrived_with' => 'Са ким је дошао',
+            'elapsed' => 'Протекло време',
+            'detected_location' => 'Детектована локација',
+            'location' => 'Евидентирана локација',
+            'location_accuracy' => 'Тачност локације',
+            'location_adjustment' => 'Корекција локације',
+            'approved_by' => 'Потврдио',
+            'approved_at' => 'Време потврде',
+            'rejected_by' => 'Одбио',
+            'rejected_at' => 'Време одбијања',
+            'rejection_reason' => 'Разлог одбијања',
+        ],
+        'statuses' => [
+            'pending' => 'Чека потврду',
+            'approved' => 'Потврђен',
+            'rejected' => 'Одбијен',
+        ],
+        'activities' => [
+            'working' => 'На послу',
+            'on_break' => 'На паузи',
+            'on_errand' => 'У набавци',
+            'finished' => 'Завршио',
+        ],
+        'alone' => 'Сам',
+        'location_adjusted_values' => 'Улица: :streets, број: :numbers',
+        'location_exact' => 'Тачна локација',
+        'filters' => [
+            'approval_status' => 'Статус',
+            'activity_status' => 'Активност',
+            'institution' => 'Фирма',
+        ],
+        'actions' => [
+            'approve' => 'Потврди',
+            'approve_heading' => 'Потврди долазак',
+            'approve_description' => 'Потврдом се долазак евидентира као прихваћен.',
+            'reject' => 'Одбиј',
+            'reject_heading' => 'Одбиј долазак',
+            'reject_description' => 'Запослени ће видети разлог одбијања.',
+        ],
+        'notifications' => [
+            'approved' => 'Долазак је потврђен.',
+            'rejected' => 'Долазак је одбијен.',
+        ],
+        'errors' => [
+            'not_pending' => 'Долазак више није могуће мењати.',
+            'reason_required' => 'Унесите разлог одбијања.',
+        ],
+    ],
+
     'stats' => [
         'users' => 'Укупан број налога',
         'staff' => 'Запослени и администрација',
-        'institutions' => 'Институције',
+        'institutions' => 'Фирме',
+        'pending_arrivals' => 'Доласци који чекају потврду',
     ],
 
     'user_menu' => [

@@ -10,15 +10,14 @@ use Illuminate\Support\Facades\Hash;
 test('seeder creates configured super admin and demo accounts in local environments', function () {
     $this->seed();
 
-    expect(User::query()->count())->toBe(5)
+    expect(User::query()->count())->toBe(4)
         ->and(Institution::query()->count())->toBe(1)
-        ->and(User::query()->where('email', 'superadmin@prijava.test')->value('role'))->toBe(UserRole::SuperAdmin);
+        ->and(User::query()->where('email', 'superadmin@posao.test')->value('role'))->toBe(UserRole::SuperAdmin);
 
     foreach ([
-        'admin@prijava.test' => UserRole::Admin,
-        'director@prijava.test' => UserRole::Director,
-        'employee@prijava.test' => UserRole::Employee,
-        'user@prijava.test' => UserRole::User,
+        'admin@posao.test' => UserRole::Admin,
+        'director@posao.test' => UserRole::Director,
+        'employee@posao.test' => UserRole::Employee,
     ] as $email => $role) {
         expect(User::query()->where('email', $email)->value('role'))->toBe($role);
     }
@@ -51,5 +50,5 @@ test('seeder only creates the configured super admin outside local environments'
         ->and($user->institution_id)->toBeNull()
         ->and(Hash::check('production-password', $user->password))->toBeTrue()
         ->and(Institution::query()->count())->toBe(0)
-        ->and(User::query()->where('email', 'admin@prijava.test')->exists())->toBeFalse();
+        ->and(User::query()->where('email', 'admin@posao.test')->exists())->toBeFalse();
 });

@@ -41,19 +41,20 @@ test('user policy enforces the role matrix', function () {
     expect(Gate::forUser($director)->allows('viewAny', User::class))->toBeTrue()
         ->and(Gate::forUser($director)->allows('view', $sameInstitutionUser))->toBeTrue()
         ->and(Gate::forUser($director)->allows('view', $otherInstitutionUser))->toBeFalse()
-        ->and(Gate::forUser($director)->allows('create', User::class))->toBeFalse()
+        ->and(Gate::forUser($director)->allows('create', User::class))->toBeTrue()
         ->and(Gate::forUser($director)->allows('update', $sameInstitutionUser))->toBeFalse()
         ->and(Gate::forUser($director)->allows('delete', $sameInstitutionUser))->toBeFalse();
 
-    expect(Gate::forUser($employee)->allows('viewAny', User::class))->toBeTrue()
-        ->and(Gate::forUser($employee)->allows('view', $sameInstitutionUser))->toBeTrue()
-        ->and(Gate::forUser($employee)->allows('view', $otherInstitutionUser))->toBeFalse()
-        ->and(Gate::forUser($employee)->allows('create', User::class))->toBeTrue()
+    expect(Gate::forUser($employee)->allows('viewAny', User::class))->toBeFalse()
+        ->and(Gate::forUser($employee)->allows('view', $employee))->toBeTrue()
+        ->and(Gate::forUser($employee)->allows('view', $sameInstitutionUser))->toBeFalse()
+        ->and(Gate::forUser($employee)->allows('create', User::class))->toBeFalse()
         ->and(Gate::forUser($employee)->allows('update', $sameInstitutionUser))->toBeFalse()
         ->and(Gate::forUser($employee)->allows('delete', $sameInstitutionUser))->toBeFalse();
 
     expect(Gate::forUser($user)->allows('viewAny', User::class))->toBeFalse()
         ->and(Gate::forUser($user)->allows('create', User::class))->toBeFalse()
+        ->and(Gate::forUser($user)->allows('view', $sameInstitutionUser))->toBeFalse()
         ->and(Gate::forUser($user)->allows('delete', $sameInstitutionUser))->toBeFalse();
 });
 
@@ -76,13 +77,15 @@ test('visibleTo scope isolates users by institution', function () {
     $superAdmin = User::factory()->superAdmin()->create();
     $adminA = User::factory()->admin($institutionA)->create();
     $directorA = User::factory()->director($institutionA)->create();
+    $employeeA = User::factory()->employee($institutionA)->create();
     $userA = User::factory()->forInstitution($institutionA)->create();
     $userB = User::factory()->forInstitution($institutionB)->create();
     $regularUser = User::factory()->create();
 
-    expect(User::query()->visibleTo($superAdmin)->count())->toBe(6)
-        ->and(User::query()->visibleTo($adminA)->pluck('id')->all())->toEqualCanonicalizing([$adminA->id, $directorA->id, $userA->id])
-        ->and(User::query()->visibleTo($directorA)->pluck('id')->all())->toEqualCanonicalizing([$adminA->id, $directorA->id, $userA->id])
+    expect(User::query()->visibleTo($superAdmin)->count())->toBe(7)
+        ->and(User::query()->visibleTo($adminA)->pluck('id')->all())->toEqualCanonicalizing([$adminA->id, $directorA->id, $employeeA->id, $userA->id])
+        ->and(User::query()->visibleTo($directorA)->pluck('id')->all())->toEqualCanonicalizing([$adminA->id, $directorA->id, $employeeA->id, $userA->id])
+        ->and(User::query()->visibleTo($employeeA)->count())->toBe(0)
         ->and(User::query()->visibleTo($regularUser)->count())->toBe(0);
 });
 
@@ -96,14 +99,14 @@ test('admin account creation forces own institution and disallows super admin ro
         'first_name' => 'Novi',
         'last_name' => 'Korisnik',
         'email' => 'NOVI@Example.com',
-        'role' => UserRole::User->value,
+        'role' => UserRole::Employee->value,
         'institution_id' => $otherInstitution->id,
         'password' => 'password123',
     ], $admin);
 
     expect($data['email'])->toBe('novi@example.com')
         ->and($data['institution_id'])->toBe($institution->id)
-        ->and($data['role'])->toBe(UserRole::User);
+        ->and($data['role'])->toBe(UserRole::Employee);
 
     expect(fn () => $action->handle([
         'first_name' => 'X',
@@ -113,20 +116,21 @@ test('admin account creation forces own institution and disallows super admin ro
     ], $admin))->toThrow(ValidationException::class);
 });
 
-test('employee account creation only allows regular users in own institution', function () {
+test('director account creation only allows employees in own institution', function () {
     $institution = Institution::factory()->create();
-    $employee = User::factory()->employee($institution)->create();
+    $otherInstitution = Institution::factory()->create();
+    $director = User::factory()->director($institution)->create();
     $action = app(PrepareUserAccountData::class);
 
     $data = $action->handle([
         'first_name' => 'Novi',
         'last_name' => 'Korisnik',
         'email' => 'novi@example.com',
-        'institution_id' => null,
+        'institution_id' => $otherInstitution->id,
         'password' => '',
-    ], $employee);
+    ], $director);
 
-    expect($data['role'])->toBe(UserRole::User)
+    expect($data['role'])->toBe(UserRole::Employee)
         ->and($data['institution_id'])->toBe($institution->id)
         ->and(array_key_exists('password', $data))->toBeFalse();
 
@@ -135,6 +139,21 @@ test('employee account creation only allows regular users in own institution', f
         'last_name' => 'Y',
         'email' => 'x@example.com',
         'role' => UserRole::Admin->value,
+    ], $director))->toThrow(ValidationException::class);
+});
+
+test('employees cannot create other accounts', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+    $action = app(PrepareUserAccountData::class);
+
+    expect(fn () => $action->handle([
+        'first_name' => 'Novi',
+        'last_name' => 'Korisnik',
+        'email' => 'novi@example.com',
+        'role' => UserRole::Employee->value,
+        'institution_id' => $institution->id,
+        'password' => '',
     ], $employee))->toThrow(ValidationException::class);
 });
 

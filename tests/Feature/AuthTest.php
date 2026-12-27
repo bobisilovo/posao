@@ -1,12 +1,13 @@
 <?php
 
-use App\Enums\UserRole;
 use App\Models\Institution;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
-test('a visitor can self-register as a regular user', function () {
+test('public registration is disabled', function () {
+    $this->get('/register')->assertNotFound();
+
     $this->post('/register', [
         'first_name' => 'Marko',
         'last_name' => 'Marković',
@@ -14,30 +15,10 @@ test('a visitor can self-register as a regular user', function () {
         'phone' => '0601234567',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
-    ])->assertRedirect(route('home'));
-
-    $this->assertAuthenticated();
-
-    $user = User::query()->where('email', 'marko@example.com')->first();
-
-    expect($user)->not->toBeNull()
-        ->and($user->first_name)->toBe('Marko')
-        ->and($user->role)->toBe(UserRole::User)
-        ->and($user->institution_id)->toBeNull();
-});
-
-test('registration requires valid and unique data', function () {
-    User::factory()->create(['email' => 'taken@example.com']);
-
-    $this->post('/register', [
-        'first_name' => '',
-        'last_name' => '',
-        'email' => 'taken@example.com',
-        'password' => 'short',
-        'password_confirmation' => 'different',
-    ])->assertSessionHasErrors(['first_name', 'last_name', 'email', 'password']);
+    ])->assertNotFound();
 
     $this->assertGuest();
+    expect(User::query()->where('email', 'marko@example.com')->exists())->toBeFalse();
 });
 
 test('regular user is redirected home after login', function () {
@@ -86,18 +67,12 @@ test('authenticated users can log out', function () {
     $this->assertGuest();
 });
 
-test('login and register pages render their forms', function () {
+test('login page renders its form', function () {
     $this->get('/login')
         ->assertOk()
         ->assertSee('action="'.route('login.store').'"', false)
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false);
-
-    $this->get('/register')
-        ->assertOk()
-        ->assertSee('action="'.route('register.store').'"', false)
-        ->assertSee('name="first_name"', false)
-        ->assertSee('name="password_confirmation"', false);
 });
 
 test('production password policy requires mixed case letters numbers and symbols', function () {
@@ -124,7 +99,7 @@ test('production password policy requires mixed case letters numbers and symbols
 test('admin login page uses the same login form and redirects to the admin panel', function () {
     $institution = Institution::factory()->create();
     $admin = User::factory()->admin($institution)->create([
-        'email' => 'admin@prijava.test',
+        'email' => 'admin@posao.test',
     ]);
 
     $this->get('/admin/login')
@@ -137,26 +112,31 @@ test('admin login page uses the same login form and redirects to the admin panel
         ->assertSee(__('messages.auth.admin_login_subtitle'));
 
     $this->post('/admin/login', [
-        'email' => 'ADMIN@PRIJAVA.TEST',
+        'email' => 'ADMIN@POSAO.TEST',
         'password' => 'password',
     ])->assertRedirect(route('filament.admin.pages.dashboard'));
 
     $this->assertAuthenticatedAs($admin);
 });
 
-test('regular users cannot sign in through the admin login', function () {
-    $user = User::factory()->create();
+test('regular users and employees cannot sign in through the admin login', function () {
+    $institution = Institution::factory()->create();
 
-    $this->from('/admin/login')
-        ->post('/admin/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ])
-        ->assertRedirect('/admin/login')
-        ->assertSessionHasErrors('email');
+    foreach ([
+        User::factory()->create(),
+        User::factory()->employee($institution)->create(),
+    ] as $user) {
+        $this->from('/admin/login')
+            ->post('/admin/login', [
+                'email' => $user->email,
+                'password' => 'password',
+            ])
+            ->assertRedirect('/admin/login')
+            ->assertSessionHasErrors('email');
 
-    expect(session('errors')->first('email'))->toBe(__('messages.auth.admin_failed'))
-        ->and(auth()->check())->toBeFalse();
+        expect(session('errors')->first('email'))->toBe(__('messages.auth.admin_failed'))
+            ->and(auth()->check())->toBeFalse();
+    }
 });
 
 test('staff without an institution or with a wrong password cannot sign in through the admin login', function () {
@@ -190,12 +170,11 @@ test('staff without an institution or with a wrong password cannot sign in throu
         ->and(auth()->check())->toBeFalse();
 });
 
-test('authenticated users are redirected away from login and register pages', function () {
+test('authenticated users are redirected away from login and admin login pages', function () {
     $user = User::factory()->create();
     $superAdmin = User::factory()->superAdmin()->create();
 
     $this->actingAs($user)->get('/login')->assertRedirect(route('home'));
-    $this->actingAs($user)->get('/register')->assertRedirect(route('home'));
     $this->actingAs($user)->get('/admin/login')->assertRedirect(route('home'));
     $this->actingAs($superAdmin)->get('/admin/login')->assertRedirect(route('filament.admin.pages.dashboard'));
 });

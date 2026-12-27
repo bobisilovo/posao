@@ -7,12 +7,17 @@ use App\Models\Institution;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('regular users cannot access the admin panel', function () {
-    $user = User::factory()->create();
+test('regular users and employees cannot access the admin panel', function () {
+    $institution = Institution::factory()->create();
 
-    $this->actingAs($user)
-        ->get('/admin')
-        ->assertForbidden();
+    foreach ([
+        User::factory()->create(),
+        User::factory()->employee($institution)->create(),
+    ] as $actor) {
+        $this->actingAs($actor)
+            ->get('/admin')
+            ->assertForbidden();
+    }
 });
 
 test('staff members with an institution can access the admin dashboard', function () {
@@ -21,7 +26,6 @@ test('staff members with an institution can access the admin dashboard', functio
     foreach ([
         User::factory()->admin($institution)->create(),
         User::factory()->director($institution)->create(),
-        User::factory()->employee($institution)->create(),
         User::factory()->superAdmin()->create(),
     ] as $actor) {
         $this->actingAs($actor)
@@ -43,12 +47,11 @@ test('admins and directors only see users from their own institution in the tabl
     $institutionB = Institution::factory()->create();
     $adminA = User::factory()->admin($institutionA)->create();
     $directorA = User::factory()->director($institutionA)->create();
-    $employeeA = User::factory()->employee($institutionA)->create();
     $userA = User::factory()->forInstitution($institutionA)->create(['email' => 'user-a@example.com']);
     $userB = User::factory()->forInstitution($institutionB)->create(['email' => 'user-b@example.com']);
     $superAdmin = User::factory()->superAdmin()->create(['email' => 'super@example.com']);
 
-    foreach ([$adminA, $directorA, $employeeA] as $actor) {
+    foreach ([$adminA, $directorA] as $actor) {
         $this->actingAs($actor)
             ->get('/admin/users')
             ->assertOk()
@@ -95,30 +98,28 @@ test('admin panel topbar shows the language switcher', function () {
         ->assertSee(route('locale.switch', 'en'), false);
 });
 
-test('database seeder creates one demo account per role on the prijava.test domain', function () {
+test('database seeder creates one demo account per active role on the posao.test domain', function () {
     $this->seed();
 
     expect(User::query()->orderBy('email')->pluck('email')->all())->toBe([
-        'admin@prijava.test',
-        'director@prijava.test',
-        'employee@prijava.test',
-        'superadmin@prijava.test',
-        'user@prijava.test',
+        'admin@posao.test',
+        'director@posao.test',
+        'employee@posao.test',
+        'superadmin@posao.test',
     ]);
 
-    expect(User::query()->where('email', 'superadmin@prijava.test')->first()->role->value)->toBe('super_admin')
-        ->and(User::query()->where('email', 'admin@prijava.test')->first()->role->value)->toBe('admin')
-        ->and(User::query()->where('email', 'director@prijava.test')->first()->role->value)->toBe('director')
-        ->and(User::query()->where('email', 'employee@prijava.test')->first()->role->value)->toBe('employee')
-        ->and(User::query()->where('email', 'user@prijava.test')->first()->role->value)->toBe('user');
+    expect(User::query()->where('email', 'superadmin@posao.test')->first()->role->value)->toBe('super_admin')
+        ->and(User::query()->where('email', 'admin@posao.test')->first()->role->value)->toBe('admin')
+        ->and(User::query()->where('email', 'director@posao.test')->first()->role->value)->toBe('director')
+        ->and(User::query()->where('email', 'employee@posao.test')->first()->role->value)->toBe('employee');
 });
 
 test('admin can sign in to the panel with an uppercase email address', function () {
     $institution = Institution::factory()->create();
-    $admin = User::factory()->admin($institution)->create(['email' => 'admin@prijava.test']);
+    $admin = User::factory()->admin($institution)->create(['email' => 'admin@posao.test']);
 
     $this->post('/admin/login', [
-        'email' => 'ADMIN@PRIJAVA.TEST',
+        'email' => 'ADMIN@POSAO.TEST',
         'password' => 'password',
     ])->assertRedirect(route('filament.admin.pages.dashboard'));
 
@@ -180,11 +181,11 @@ test('admin cannot escalate privileges through tampered form data', function () 
     $this->assertDatabaseMissing('users', ['email' => 'zli@example.com']);
 });
 
-test('employee can only create regular users tied to their institution', function () {
+test('director can create an employee tied to their institution', function () {
     $institution = Institution::factory()->create();
-    $employee = User::factory()->employee($institution)->create();
+    $director = User::factory()->director($institution)->create();
 
-    $this->actingAs($employee);
+    $this->actingAs($director);
 
     Livewire::test(CreateUser::class)
         ->fillForm([
@@ -199,7 +200,36 @@ test('employee can only create regular users tied to their institution', functio
 
     $this->assertDatabaseHas('users', [
         'email' => 'mila@example.com',
-        'role' => 'user',
+        'role' => 'employee',
+        'institution_id' => $institution->id,
+    ]);
+});
+
+test('director cannot create a privileged account through tampered form data', function () {
+    $institution = Institution::factory()->create();
+    $director = User::factory()->director($institution)->create();
+
+    $this->actingAs($director);
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'first_name' => 'Zli',
+            'last_name' => 'Direktor',
+            'email' => 'zli@example.com',
+            'role' => 'admin',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])
+        ->call('create');
+
+    $this->assertDatabaseMissing('users', [
+        'email' => 'zli@example.com',
+        'role' => 'admin',
+    ]);
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'zli@example.com',
+        'role' => 'employee',
         'institution_id' => $institution->id,
     ]);
 });

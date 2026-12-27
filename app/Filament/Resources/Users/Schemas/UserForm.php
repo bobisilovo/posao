@@ -70,7 +70,7 @@ class UserForm
                             ->options(collect($assignableRoles)
                                 ->mapWithKeys(fn (UserRole $role): array => [$role->value => $role->label()])
                                 ->all())
-                            ->default(UserRole::User->value)
+                            ->default($assignableRoles[0]->value ?? UserRole::Employee->value)
                             ->required()
                             ->live()
                             ->disabled(fn (?User $record): bool => $record?->is($actor) ?? false)
@@ -84,7 +84,7 @@ class UserForm
                             ->searchable()
                             ->preload()
                             ->placeholder(__('admin.users.fields.institution_placeholder'))
-                            ->helperText(fn (): ?string => in_array($actor->role, [UserRole::Admin, UserRole::Employee], true)
+                            ->helperText(fn (): ?string => in_array($actor->role, [UserRole::Admin, UserRole::Director], true)
                                 ? __('admin.users.helpers.institution_auto')
                                 : null)
                             ->visible(fn (Get $get): bool => $actor->role === UserRole::SuperAdmin

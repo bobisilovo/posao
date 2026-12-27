@@ -49,12 +49,8 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}"
-                       class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">
-                        {{ __('messages.nav.login') }}
-                    </a>
-                    <a href="{{ route('register') }}"
                        class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
-                        {{ __('messages.nav.register') }}
+                        {{ __('messages.nav.login') }}
                     </a>
                 @endauth
             </div>
@@ -65,6 +61,14 @@
         <div class="mx-auto mt-5 w-full max-w-6xl px-4 sm:px-6">
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
                 {{ session('status') }}
+            </div>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="mx-auto mt-5 w-full max-w-6xl px-4 sm:px-6">
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+                {{ session('error') }}
             </div>
         </div>
     @endif

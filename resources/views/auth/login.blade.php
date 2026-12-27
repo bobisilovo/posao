@@ -27,9 +27,6 @@
             @else
                 <p class="mt-6 text-center text-sm text-slate-600">
                     {{ __('messages.auth.no_account') }}
-                    <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
-                        {{ __('messages.auth.register_link') }}
-                    </a>
                 </p>
             @endif
         </div>

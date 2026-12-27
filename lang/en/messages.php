@@ -2,7 +2,7 @@
 
 return [
     'brand' => [
-        'tagline' => 'Account management template',
+        'tagline' => 'Employee arrival and work tracking',
     ],
 
     'nav' => [
@@ -19,12 +19,12 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Laravel · Filament · SQLite',
-        'title' => 'Hello world',
-        'subtitle' => 'A landing page, sign-in and registration, a personal profile, and role-based administration — all in one place.',
-        'feature_roles' => 'Five roles with clear permissions',
-        'feature_institutions' => 'Institutions with isolated data',
-        'feature_profile' => 'Personal profile and password change',
+        'eyebrow' => 'Laravel · Filament · Tailwind CSS',
+        'title' => 'Employee arrival tracking',
+        'subtitle' => 'Employees sign in with their account, register their arrival with a location, and administrators, directors and super admins approve or reject arrivals.',
+        'feature_roles' => 'Three access levels for managing companies',
+        'feature_institutions' => 'Multiple companies with isolated data',
+        'feature_profile' => 'Work time and location tracking',
     ],
 
     'auth' => [
@@ -44,7 +44,7 @@ return [
         'remember' => 'Remember me',
         'login_submit' => 'Sign in',
         'register_submit' => 'Register',
-        'no_account' => "Don't have an account?",
+        'no_account' => 'Your account is created by an administrator, director or super admin.',
         'register_link' => 'Register',
         'have_account' => 'Already have an account?',
         'login_link' => 'Sign in',
@@ -71,6 +71,81 @@ return [
         'admin_button' => 'Open admin panel',
     ],
 
+    'work' => [
+        'greeting' => 'Welcome, :name',
+        'title' => 'My work day',
+        'institution' => 'Company: :name',
+        'elapsed' => 'Time since arriving at work',
+        'arrived_at' => 'You arrived at :time',
+        'arrived_with' => 'You arrived with: :with',
+        'alone' => 'alone',
+        'pending_notice' => 'Your arrival is waiting for approval.',
+        'approved_notice' => 'Your arrival has been approved.',
+        'activity_notice' => [
+            'working' => 'You are working.',
+            'on_break' => 'You are currently on a break.',
+            'on_errand' => 'You are currently running an errand.',
+        ],
+        'finished_title' => 'Work finished',
+        'finished_summary' => 'You finished at :time.',
+        'rejected_title' => 'Arrival rejected',
+        'rejected_reason_label' => 'Reason for rejection',
+        'rejected_help' => 'You can register your arrival again.',
+        'start_title' => 'Arrival at work',
+        'start_subtitle' => 'Enter who you arrived with or mark that you are alone, then confirm your location.',
+        'fields' => [
+            'arrived_with' => 'Who did you arrive at work with?',
+            'arrived_with_placeholder' => 'Name or description',
+            'location_accuracy' => 'Location accuracy',
+        ],
+        'actions' => [
+            'arrived' => 'Arrived at work',
+            'alone' => 'Alone',
+            'errand_go' => 'Went to procurement',
+            'errand_return' => 'Returned from procurement',
+            'break_go' => 'Break',
+            'break_return' => 'Finished break',
+            'finish' => 'Finished work',
+            'submit_arrival' => 'Submit arrival',
+            'retry_location' => 'Try again',
+            'confirm_finish' => 'Are you sure you have finished work?',
+        ],
+        'location' => [
+            'title' => 'Your location',
+            'requesting' => 'Locating you...',
+            'found' => 'We found your location. Is it correct?',
+            'unavailable' => 'Unable to get your location. Check that location permission is enabled.',
+            'coordinates' => 'Coordinates: :coordinates',
+            'accuracy' => 'Accuracy: about :meters m',
+            'accurate' => 'Yes, the location is correct',
+            'not_accurate' => 'Not correct — change',
+            'adjust_help' => 'Move the location if you are indoors. A street shifts it about 80 m and a house number about 8 m.',
+            'street_offset' => 'Street offset',
+            'number_offset' => 'Number offset',
+            'street_minus_2' => '2 streets before',
+            'street_minus_1' => '1 street before',
+            'street_zero' => 'No offset',
+            'street_plus_1' => '1 street after',
+            'street_plus_2' => '2 streets after',
+            'number_zero' => 'Same number',
+            'number_value' => ':count numbers',
+            'adjusted_preview' => 'New approximate location: :coordinates',
+            'confirm_adjusted' => 'Confirm this location',
+            'confirmed' => 'Location confirmed: :coordinates',
+            'confirmed_adjusted' => 'Adjusted location confirmed: :coordinates',
+        ],
+        'flash' => [
+            'arrived' => 'Your arrival has been sent for approval.',
+            'activity_updated' => 'Status updated.',
+        ],
+        'errors' => [
+            'with_or_alone' => 'Enter who you arrived with or select "Alone".',
+            'already_active' => 'You already have an active arrival.',
+            'session_closed' => 'This arrival is already finished or rejected.',
+            'location_required' => 'Confirm your location before submitting.',
+        ],
+    ],
+
     'profile' => [
         'title' => 'My profile',
         'subtitle' => 'Update your personal details, contact information, or password.',
@@ -90,8 +165,8 @@ return [
         'save' => 'Save changes',
         'updated' => 'Your profile has been updated.',
         'role_label' => 'Role',
-        'institution_label' => 'Institution',
-        'no_institution' => 'Not linked to an institution',
+        'institution_label' => 'Company',
+        'no_institution' => 'Not linked to a company',
     ],
 
     'password_reset' => [

@@ -2,7 +2,7 @@
 
 return [
     'brand' => [
-        'tagline' => 'Šablon za upravljanje nalozima',
+        'tagline' => 'Evidencija dolazaka i rada zaposlenih',
     ],
 
     'nav' => [
@@ -19,12 +19,12 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Laravel · Filament · SQLite',
-        'title' => 'Zdravo svete',
-        'subtitle' => 'Početna strana, prijava i registracija, profil i administracija zasnovana na ulogama — sve na jednom mestu.',
-        'feature_roles' => 'Pet uloga sa jasnim dozvolama',
-        'feature_institutions' => 'Institucije sa izolovanim podacima',
-        'feature_profile' => 'Lični profil i promena lozinke',
+        'eyebrow' => 'Laravel · Filament · Tailwind CSS',
+        'title' => 'Evidencija dolazaka na posao',
+        'subtitle' => 'Zaposleni se prijavljuju svojim nalogom, evidentiraju dolazak sa lokacijom, a administratori, direktori i super administratori potvrđuju ili odbijaju dolaske.',
+        'feature_roles' => 'Tri nivoa pristupa za upravljanje firmama',
+        'feature_institutions' => 'Više firmi sa odvojenim podacima',
+        'feature_profile' => 'Evidencija radnog vremena i lokacije',
     ],
 
     'auth' => [
@@ -44,7 +44,7 @@ return [
         'remember' => 'Zapamti me',
         'login_submit' => 'Prijavi se',
         'register_submit' => 'Registruj se',
-        'no_account' => 'Nemate nalog?',
+        'no_account' => 'Nalog vam otvara administrator, direktor ili super administrator.',
         'register_link' => 'Registrujte se',
         'have_account' => 'Već imate nalog?',
         'login_link' => 'Prijavite se',
@@ -71,6 +71,81 @@ return [
         'admin_button' => 'Otvori admin panel',
     ],
 
+    'work' => [
+        'greeting' => 'Dobrodošli, :name',
+        'title' => 'Moj radni dan',
+        'institution' => 'Firma: :name',
+        'elapsed' => 'Vreme od dolaska na posao',
+        'arrived_at' => 'Došli ste u :time',
+        'arrived_with' => 'Sa kim ste došli: :with',
+        'alone' => 'sam',
+        'pending_notice' => 'Vaš dolazak čeka potvrdu nadređenog.',
+        'approved_notice' => 'Dolazak je potvrđen.',
+        'activity_notice' => [
+            'working' => 'Na poslu ste.',
+            'on_break' => 'Trenutno ste na pauzi.',
+            'on_errand' => 'Trenutno ste u nabavci.',
+        ],
+        'finished_title' => 'Posao je završen',
+        'finished_summary' => 'Završili ste u :time.',
+        'rejected_title' => 'Dolazak je odbijen',
+        'rejected_reason_label' => 'Razlog odbijanja',
+        'rejected_help' => 'Možete ponovo prijaviti dolazak.',
+        'start_title' => 'Dolazak na posao',
+        'start_subtitle' => 'Unesite sa kim ste došli ili označite da ste sami, zatim potvrdite lokaciju.',
+        'fields' => [
+            'arrived_with' => 'Sa kim ste došli na posao?',
+            'arrived_with_placeholder' => 'Ime osobe ili opis',
+            'location_accuracy' => 'Tačnost lokacije',
+        ],
+        'actions' => [
+            'arrived' => 'Došao na posao',
+            'alone' => 'Sam',
+            'errand_go' => 'Otišao u nabavku',
+            'errand_return' => 'Vratio se sa nabavke',
+            'break_go' => 'Pauza',
+            'break_return' => 'Završio pauzu',
+            'finish' => 'Završio posao',
+            'submit_arrival' => 'Pošalji dolazak',
+            'retry_location' => 'Pokušaj ponovo',
+            'confirm_finish' => 'Da li ste sigurni da ste završili posao?',
+        ],
+        'location' => [
+            'title' => 'Vaša lokacija',
+            'requesting' => 'Tražimo vašu lokaciju...',
+            'found' => 'Pronašli smo vašu lokaciju. Da li je tačna?',
+            'unavailable' => 'Nije moguće doći do lokacije. Proverite da li je dozvola za lokaciju uključena.',
+            'coordinates' => 'Koordinate: :coordinates',
+            'accuracy' => 'Tačnost: oko :meters m',
+            'accurate' => 'Da, lokacija je tačna',
+            'not_accurate' => 'Nije tačna — promeni',
+            'adjust_help' => 'Pomerite lokaciju ako ste u zatvorenom prostoru. Ulica pomera približno 80 m, a broj približno 8 m.',
+            'street_offset' => 'Pomeraj ulice',
+            'number_offset' => 'Pomeraj broja',
+            'street_minus_2' => '2 ulice pre',
+            'street_minus_1' => '1 ulicu pre',
+            'street_zero' => 'Bez pomeraja',
+            'street_plus_1' => '1 ulicu posle',
+            'street_plus_2' => '2 ulice posle',
+            'number_zero' => 'Isti broj',
+            'number_value' => ':count brojeva',
+            'adjusted_preview' => 'Nova približna lokacija: :coordinates',
+            'confirm_adjusted' => 'Potvrdi ovu lokaciju',
+            'confirmed' => 'Lokacija je potvrđena: :coordinates',
+            'confirmed_adjusted' => 'Potvrđena je korigovana lokacija: :coordinates',
+        ],
+        'flash' => [
+            'arrived' => 'Dolazak je poslat na potvrdu.',
+            'activity_updated' => 'Status je ažuriran.',
+        ],
+        'errors' => [
+            'with_or_alone' => 'Unesite sa kim ste došli ili označite „Sam“.',
+            'already_active' => 'Već imate aktivan dolazak.',
+            'session_closed' => 'Ovaj dolazak je već završen ili odbijen.',
+            'location_required' => 'Potvrdite svoju lokaciju pre slanja.',
+        ],
+    ],
+
     'profile' => [
         'title' => 'Moj profil',
         'subtitle' => 'Promenite lične podatke, kontakt informacije ili lozinku.',
@@ -90,8 +165,8 @@ return [
         'save' => 'Sačuvaj promene',
         'updated' => 'Podaci profila su uspešno sačuvani.',
         'role_label' => 'Uloga',
-        'institution_label' => 'Institucija',
-        'no_institution' => 'Nije povezan sa institucijom',
+        'institution_label' => 'Firma',
+        'no_institution' => 'Nije povezan sa firmom',
     ],
 
     'password_reset' => [

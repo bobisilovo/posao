@@ -33,10 +33,6 @@
                    class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500">
                     {{ __('messages.auth.login_submit') }}
                 </a>
-                <a href="{{ route('register') }}"
-                   class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50">
-                    {{ __('messages.auth.register_submit') }}
-                </a>
             @endauth
         </div>
 

@@ -42,7 +42,7 @@ enum UserRole: string implements HasColor, HasLabel
 
     public function canAccessPanel(): bool
     {
-        return $this !== self::User;
+        return in_array($this, [self::SuperAdmin, self::Admin, self::Director], true);
     }
 
     public function isStaff(): bool
@@ -63,9 +63,9 @@ enum UserRole: string implements HasColor, HasLabel
     public static function assignableBy(User $actor): array
     {
         return match ($actor->role) {
-            self::SuperAdmin => self::cases(),
-            self::Admin => [self::Admin, self::Director, self::Employee, self::User],
-            self::Employee => [self::User],
+            self::SuperAdmin => [self::SuperAdmin, self::Admin, self::Director, self::Employee],
+            self::Admin => [self::Admin, self::Director, self::Employee],
+            self::Director => [self::Employee],
             default => [],
         };
     }

@@ -80,8 +80,8 @@ class PrepareUserAccountData
             return $target->role;
         }
 
-        if ($actor->role === UserRole::Employee) {
-            return UserRole::User;
+        if (in_array($actor->role, [UserRole::Admin, UserRole::Director], true)) {
+            return UserRole::Employee;
         }
 
         throw ValidationException::withMessages([
@@ -117,7 +117,7 @@ class PrepareUserAccountData
             return $institutionId;
         }
 
-        if (in_array($actor->role, [UserRole::Admin, UserRole::Employee], true)) {
+        if (in_array($actor->role, [UserRole::Admin, UserRole::Director], true)) {
             if ($actor->institution_id === null) {
                 throw ValidationException::withMessages([
                     'data.institution_id' => __('admin.users.errors.actor_without_institution'),

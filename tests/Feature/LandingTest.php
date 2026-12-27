@@ -3,9 +3,8 @@
 test('landing page shows the cyrillic greeting by default', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Здраво свете')
-        ->assertSee('Пријава')
-        ->assertSee('Регистрација');
+        ->assertSee('Евиденција долазака на посао')
+        ->assertSee('Пријава');
 });
 
 test('switching locale stores it in the session', function () {
@@ -19,12 +18,12 @@ test('landing page translates according to the session locale', function () {
     $this->withSession(['locale' => 'en'])
         ->get('/')
         ->assertOk()
-        ->assertSee('Hello world');
+        ->assertSee('Employee arrival tracking');
 
     $this->withSession(['locale' => 'sr_Latn'])
         ->get('/')
         ->assertOk()
-        ->assertSee('Zdravo svete');
+        ->assertSee('Evidencija dolazaka na posao');
 });
 
 test('unknown locale returns 404', function () {

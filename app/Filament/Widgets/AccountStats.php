@@ -3,8 +3,10 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\UserRole;
+use App\Enums\WorkSessionStatus;
 use App\Models\Institution;
 use App\Models\User;
+use App\Models\WorkSession;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -36,6 +38,16 @@ class AccountStats extends StatsOverviewWidget
                 ->icon(Heroicon::OutlinedUserGroup)
                 ->color('info'),
         ];
+
+        $stats[] = Stat::make(
+            __('admin.stats.pending_arrivals'),
+            WorkSession::query()
+                ->visibleTo($actor)
+                ->where('approval_status', WorkSessionStatus::Pending->value)
+                ->count(),
+        )
+            ->icon(Heroicon::OutlinedClock)
+            ->color('warning');
 
         if ($actor->role === UserRole::SuperAdmin) {
             $stats[] = Stat::make(__('admin.stats.institutions'), Institution::query()->count())

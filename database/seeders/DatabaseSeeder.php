@@ -36,17 +36,17 @@ class DatabaseSeeder extends Seeder
         }
 
         $institution = Institution::query()->firstOrCreate(
-            ['name' => 'Glavna institucija'],
+            ['name' => 'Glavna firma'],
             [
                 'address' => 'Glavna ulica 1',
                 'phone' => '0111234567',
-                'email' => 'kontakt@prijava.test',
+                'email' => 'kontakt@posao.test',
             ],
         );
 
         $accounts = [
             [
-                'email' => 'admin@prijava.test',
+                'email' => 'admin@posao.test',
                 'first_name' => 'Ana',
                 'last_name' => 'Admin',
                 'password' => 'password',
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
                 'institution_id' => $institution->id,
             ],
             [
-                'email' => 'director@prijava.test',
+                'email' => 'director@posao.test',
                 'first_name' => 'Dara',
                 'last_name' => 'Direktor',
                 'password' => 'password',
@@ -62,20 +62,12 @@ class DatabaseSeeder extends Seeder
                 'institution_id' => $institution->id,
             ],
             [
-                'email' => 'employee@prijava.test',
+                'email' => 'employee@posao.test',
                 'first_name' => 'Emil',
                 'last_name' => 'Zaposleni',
                 'password' => 'password',
                 'role' => UserRole::Employee,
                 'institution_id' => $institution->id,
-            ],
-            [
-                'email' => 'user@prijava.test',
-                'first_name' => 'Una',
-                'last_name' => 'Korisnik',
-                'password' => 'password',
-                'role' => UserRole::User,
-                'institution_id' => null,
             ],
         ];
 

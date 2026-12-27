@@ -22,7 +22,7 @@ test('saved user locale is used when the session has no locale', function () {
         ->withSession(['locale' => null])
         ->get('/')
         ->assertOk()
-        ->assertSee('Hello world');
+        ->assertSee('Employee arrival tracking');
 });
 
 test('signing in does not persist the default locale over the account preference', function () {

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -47,6 +48,36 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function institution(): BelongsTo
     {
         return $this->belongsTo(Institution::class);
+    }
+
+    /**
+     * @return HasMany<WorkSession, $this>
+     */
+    public function workSessions(): HasMany
+    {
+        return $this->hasMany(WorkSession::class);
+    }
+
+    public function activeWorkSession(): ?WorkSession
+    {
+        return $this->workSessions()
+            ->active()
+            ->latest('arrived_at')
+            ->latest('id')
+            ->first();
+    }
+
+    public function latestWorkSession(): ?WorkSession
+    {
+        return $this->workSessions()
+            ->latest('arrived_at')
+            ->latest('id')
+            ->first();
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->role === UserRole::Employee;
     }
 
     public function getFilamentName(): string

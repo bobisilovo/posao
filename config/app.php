@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Europe/Belgrade'),
 
     /*
     |--------------------------------------------------------------------------
@@ -101,7 +101,7 @@ return [
     */
 
     'super_admin' => [
-        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@prijava.test'),
+        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@posao.test'),
         'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
         'first_name' => env('SUPER_ADMIN_FIRST_NAME', 'Super'),
         'last_name' => env('SUPER_ADMIN_LAST_NAME', 'Administrator'),
