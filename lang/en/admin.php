@@ -39,6 +39,12 @@ return [
             'role_self' => 'You cannot change your own role.',
             'institution_auto' => 'The account will be linked to your company.',
         ],
+        'actions' => [
+            'create' => 'Add user',
+        ],
+        'pages' => [
+            'create' => 'Add user',
+        ],
         'filters' => [
             'role' => 'Role',
         ],
@@ -62,6 +68,12 @@ return [
             'phone' => 'Phone',
             'email' => 'Email',
             'users_count' => 'Users count',
+        ],
+        'actions' => [
+            'create' => 'Add company',
+        ],
+        'pages' => [
+            'create' => 'Add company',
         ],
     ],
 
@@ -96,9 +108,13 @@ return [
             'rejection_reason' => 'Reason for rejection',
         ],
         'statuses' => [
-            'pending' => 'Pending approval',
+            'pending' => 'Pending',
             'approved' => 'Approved',
             'rejected' => 'Rejected',
+        ],
+        'cards' => [
+            'all' => 'All arrivals',
+            'aria_label' => 'Filter arrivals by status',
         ],
         'activities' => [
             'working' => 'Working',

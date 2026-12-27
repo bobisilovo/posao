@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Tables;
 
 use App\Enums\UserRole;
+use App\Models\User;
 use App\Support\Transliteration;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,8 @@ class UsersTable
 {
     public static function configure(Table $table): Table
     {
+        $actor = auth()->user();
+
         return $table
             ->columns([
                 TextColumn::make('first_name')
@@ -47,7 +50,8 @@ class UsersTable
                     ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
                     ->searchable()
                     ->placeholder('-')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visible(fn (): bool => $actor instanceof User && $actor->role === UserRole::SuperAdmin),
                 TextColumn::make('created_at')
                     ->label(__('admin.users.fields.created_at'))
                     ->dateTime()

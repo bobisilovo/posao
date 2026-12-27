@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\WorkSessions\Schemas;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use App\Models\WorkSession;
 use App\Support\Transliteration;
 use Filament\Infolists\Components\TextEntry;
@@ -21,7 +23,8 @@ class WorkSessionInfolist
                             ->getStateUsing(fn (WorkSession $record): string => Transliteration::forLocale($record->user?->full_name ?? '-')),
                         TextEntry::make('institution.name')
                             ->label(__('admin.work_sessions.fields.institution'))
-                            ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state)),
+                            ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
+                            ->visible(fn (): bool => auth()->user() instanceof User && auth()->user()->role === UserRole::SuperAdmin),
                         TextEntry::make('approval_status')
                             ->label(__('admin.work_sessions.fields.approval_status'))
                             ->badge(),

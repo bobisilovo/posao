@@ -3,6 +3,7 @@
 use App\Filament\Resources\Institutions\Pages\CreateInstitution;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Institution;
 use App\Models\User;
 use Livewire\Livewire;
@@ -94,8 +95,72 @@ test('admin panel topbar shows the language switcher', function () {
     $this->actingAs($superAdmin)
         ->get('/admin')
         ->assertOk()
+        ->assertSee('data-language-switcher', false)
+        ->assertSee('data-language-flag="rs"', false)
+        ->assertSee('data-language-flag="gb"', false)
+        ->assertSee('data-language-flag="fr"', false)
         ->assertSee(route('locale.switch', 'sr_Latn'), false)
-        ->assertSee(route('locale.switch', 'en'), false);
+        ->assertSee(route('locale.switch', 'en'), false)
+        ->assertSee(route('locale.switch', 'fr'), false)
+        ->assertSee('Français');
+});
+
+test('company column is visible only to super admins in the users table', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+    $director = User::factory()->director($institution)->create();
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($admin);
+    Livewire::test(ListUsers::class)
+        ->assertTableColumnHidden('institution.name');
+
+    $this->actingAs($director);
+    Livewire::test(ListUsers::class)
+        ->assertTableColumnHidden('institution.name');
+
+    $this->actingAs($superAdmin);
+    Livewire::test(ListUsers::class)
+        ->assertTableColumnVisible('institution.name');
+});
+
+test('admin create actions and pages use the correct grammar', function () {
+    $institution = Institution::factory()->create();
+    $admin = User::factory()->admin($institution)->create();
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($admin)
+        ->withSession(['locale' => 'sr_Latn'])
+        ->get('/admin/users')
+        ->assertOk()
+        ->assertSee('Dodaj korisnika')
+        ->assertDontSee('Napravi korisnik');
+
+    $this->actingAs($admin)
+        ->withSession(['locale' => 'sr_Latn'])
+        ->get('/admin/users/create')
+        ->assertOk()
+        ->assertSee('Dodaj korisnika')
+        ->assertDontSee('Napravi korisnik');
+
+    $this->actingAs($superAdmin)
+        ->withSession(['locale' => 'sr_Latn'])
+        ->get('/admin/institutions')
+        ->assertOk()
+        ->assertSee('Dodaj firmu')
+        ->assertDontSee('Napravi firmu');
+
+    $this->actingAs($superAdmin)
+        ->withSession(['locale' => 'sr_Latn'])
+        ->get('/admin/institutions/create')
+        ->assertOk()
+        ->assertSee('Dodaj firmu')
+        ->assertDontSee('Napravi firmu');
+
+    expect(__('admin.users.actions.create', [], 'sr_Cyrl'))->toBe('Додај корисника')
+        ->and(__('admin.users.pages.create', [], 'sr_Cyrl'))->toBe('Додај корисника')
+        ->and(__('admin.institutions.actions.create', [], 'sr_Cyrl'))->toBe('Додај фирму')
+        ->and(__('admin.institutions.pages.create', [], 'sr_Cyrl'))->toBe('Додај фирму');
 });
 
 test('database seeder creates one demo account per active role on the posao.test domain', function () {

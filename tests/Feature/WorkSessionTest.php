@@ -501,6 +501,73 @@ test('employees cannot access the work sessions admin resource', function () {
         ->assertForbidden();
 });
 
+test('work session status cards show scoped counts and filter the table', function () {
+    $institutionA = Institution::factory()->create();
+    $institutionB = Institution::factory()->create();
+    $employeeA = User::factory()->employee($institutionA)->create();
+    $employeeB = User::factory()->employee($institutionB)->create();
+    $adminA = User::factory()->admin($institutionA)->create();
+
+    $pendingA = WorkSession::factory()->forEmployee($employeeA)->pending()->create();
+    $approvedA = WorkSession::factory()->forEmployee($employeeA)->approved($adminA)->create();
+    $rejectedA = WorkSession::factory()->forEmployee($employeeA)->rejected($adminA)->create();
+    $pendingB = WorkSession::factory()->forEmployee($employeeB)->pending()->create();
+
+    $this->actingAs($adminA);
+
+    $component = Livewire::test(ListWorkSessions::class)
+        ->assertSeeHtml('data-work-status-card="pending"')
+        ->assertSeeHtml('data-work-status-card="approved"')
+        ->assertSeeHtml('data-work-status-card="rejected"')
+        ->assertCanSeeTableRecords([$pendingA, $approvedA, $rejectedA])
+        ->assertCanNotSeeTableRecords([$pendingB]);
+
+    $cards = collect($component->instance()->getStatusCards())->keyBy('value');
+
+    expect($cards[null]['count'])->toBe(3)
+        ->and($cards[WorkSessionStatus::Pending->value]['count'])->toBe(1)
+        ->and($cards[WorkSessionStatus::Approved->value]['count'])->toBe(1)
+        ->and($cards[WorkSessionStatus::Rejected->value]['count'])->toBe(1);
+
+    $component
+        ->call('selectStatus', WorkSessionStatus::Pending->value)
+        ->assertSet('status', WorkSessionStatus::Pending->value)
+        ->assertCanSeeTableRecords([$pendingA])
+        ->assertCanNotSeeTableRecords([$approvedA, $rejectedA, $pendingB])
+        ->call('selectStatus', WorkSessionStatus::Approved->value)
+        ->assertCanSeeTableRecords([$approvedA])
+        ->assertCanNotSeeTableRecords([$pendingA, $rejectedA])
+        ->call('selectStatus', WorkSessionStatus::Rejected->value)
+        ->assertCanSeeTableRecords([$rejectedA])
+        ->assertCanNotSeeTableRecords([$pendingA, $approvedA])
+        ->call('selectStatus', 'all')
+        ->assertSet('status', null)
+        ->assertCanSeeTableRecords([$pendingA, $approvedA, $rejectedA])
+        ->assertCanNotSeeTableRecords([$pendingB]);
+});
+
+test('company column is visible only to super admins in the work sessions table', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+    $admin = User::factory()->admin($institution)->create();
+    $director = User::factory()->director($institution)->create();
+    $superAdmin = User::factory()->superAdmin()->create();
+
+    WorkSession::factory()->forEmployee($employee)->create();
+
+    $this->actingAs($admin);
+    Livewire::test(ListWorkSessions::class)
+        ->assertTableColumnHidden('institution.name');
+
+    $this->actingAs($director);
+    Livewire::test(ListWorkSessions::class)
+        ->assertTableColumnHidden('institution.name');
+
+    $this->actingAs($superAdmin);
+    Livewire::test(ListWorkSessions::class)
+        ->assertTableColumnVisible('institution.name');
+});
+
 test('location adjuster moves latitude per street and longitude per house number', function () {
     $base = LocationAdjuster::adjust(44.8, 20.4, 0, 0);
     $oneStreet = LocationAdjuster::adjust(44.8, 20.4, 1, 0);

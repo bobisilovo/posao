@@ -15,6 +15,30 @@ test('switching locale stores it in a long-lived cookie and on the user account'
     expect($user->fresh()->locale)->toBe('en');
 });
 
+test('switching to french persists it for the user and translates public and admin pages', function () {
+    $superAdmin = User::factory()->superAdmin()->create(['locale' => 'sr_Cyrl']);
+
+    $this->actingAs($superAdmin)
+        ->from('/')
+        ->get(route('locale.switch', 'fr'))
+        ->assertRedirect('/')
+        ->assertSessionHas('locale', 'fr')
+        ->assertCookie('locale', 'fr');
+
+    expect($superAdmin->fresh()->locale)->toBe('fr');
+
+    $this->withSession(['locale' => 'fr'])
+        ->get('/')
+        ->assertOk()
+        ->assertSee('Suivi des arrivées au travail');
+
+    $this->withSession(['locale' => 'fr'])
+        ->get('/admin/users')
+        ->assertOk()
+        ->assertSee('Utilisateurs')
+        ->assertSee('Ajouter un utilisateur');
+});
+
 test('saved user locale is used when the session has no locale', function () {
     $user = User::factory()->create(['locale' => 'en']);
 

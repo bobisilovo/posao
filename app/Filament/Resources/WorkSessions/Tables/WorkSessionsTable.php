@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\WorkActivityStatus;
 use App\Enums\WorkSessionStatus;
 use App\Filament\Resources\WorkSessions\Actions\WorkSessionReviewActions;
+use App\Filament\Resources\WorkSessions\Pages\ListWorkSessions;
 use App\Models\User;
 use App\Models\WorkSession;
 use App\Support\Transliteration;
@@ -22,6 +23,15 @@ class WorkSessionsTable
         $actor = auth()->user();
 
         return $table
+            ->modifyQueryUsing(function (Builder $query, ListWorkSessions $livewire): Builder {
+                $status = WorkSessionStatus::tryFrom((string) $livewire->status);
+
+                if ($status !== null) {
+                    $query->where('approval_status', $status->value);
+                }
+
+                return $query;
+            })
             ->defaultSort('arrived_at', 'desc')
             ->columns([
                 TextColumn::make('employee')
@@ -33,7 +43,8 @@ class WorkSessionsTable
                     ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
                     ->searchable()
                     ->placeholder('-')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visible(fn (): bool => $actor instanceof User && $actor->role === UserRole::SuperAdmin),
                 TextColumn::make('arrived_at')
                     ->label(__('admin.work_sessions.fields.arrived_at'))
                     ->dateTime('d.m.Y H:i')
@@ -68,11 +79,6 @@ class WorkSessionsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('approval_status')
-                    ->label(__('admin.work_sessions.filters.approval_status'))
-                    ->options(collect(WorkSessionStatus::cases())
-                        ->mapWithKeys(fn (WorkSessionStatus $status): array => [$status->value => $status->getLabel()])
-                        ->all()),
                 SelectFilter::make('activity_status')
                     ->label(__('admin.work_sessions.filters.activity_status'))
                     ->options(collect(WorkActivityStatus::cases())

@@ -39,6 +39,12 @@ return [
             'role_self' => 'Ne možete da promenite sopstvenu ulogu.',
             'institution_auto' => 'Nalog će biti povezan sa vašom firmom.',
         ],
+        'actions' => [
+            'create' => 'Dodaj korisnika',
+        ],
+        'pages' => [
+            'create' => 'Dodaj korisnika',
+        ],
         'filters' => [
             'role' => 'Uloga',
         ],
@@ -62,6 +68,12 @@ return [
             'phone' => 'Telefon',
             'email' => 'E-pošta',
             'users_count' => 'Broj korisnika',
+        ],
+        'actions' => [
+            'create' => 'Dodaj firmu',
+        ],
+        'pages' => [
+            'create' => 'Dodaj firmu',
         ],
     ],
 
@@ -96,9 +108,13 @@ return [
             'rejection_reason' => 'Razlog odbijanja',
         ],
         'statuses' => [
-            'pending' => 'Čeka potvrdu',
+            'pending' => 'Na čekanju',
             'approved' => 'Potvrđen',
             'rejected' => 'Odbijen',
+        ],
+        'cards' => [
+            'all' => 'Svi dolasci',
+            'aria_label' => 'Filtriraj dolaske po statusu',
         ],
         'activities' => [
             'working' => 'Na poslu',

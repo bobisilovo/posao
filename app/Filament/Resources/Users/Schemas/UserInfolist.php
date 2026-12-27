@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use App\Support\Transliteration;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -48,7 +50,8 @@ class UserInfolist
                         TextEntry::make('institution.name')
                             ->label(__('admin.users.fields.institution'))
                             ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
-                            ->placeholder('-'),
+                            ->placeholder('-')
+                            ->visible(fn (): bool => auth()->user() instanceof User && auth()->user()->role === UserRole::SuperAdmin),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

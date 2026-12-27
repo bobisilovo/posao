@@ -86,6 +86,14 @@ return [
         'sr_Cyrl' => 'Српски (ћирилица)',
         'sr_Latn' => 'Srpski (latinica)',
         'en' => 'English',
+        'fr' => 'Français',
+    ],
+
+    'locale_countries' => [
+        'sr_Cyrl' => 'rs',
+        'sr_Latn' => 'rs',
+        'en' => 'gb',
+        'fr' => 'fr',
     ],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
