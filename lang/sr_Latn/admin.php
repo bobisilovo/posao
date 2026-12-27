@@ -87,6 +87,8 @@ return [
             'location' => 'Evidentirana lokacija',
             'location_accuracy' => 'Tačnost lokacije',
             'location_adjustment' => 'Korekcija lokacije',
+            'manual_address' => 'Ručno uneta adresa',
+            'manual_house_number' => 'Broj',
             'approved_by' => 'Potvrdio',
             'approved_at' => 'Vreme potvrde',
             'rejected_by' => 'Odbio',
@@ -107,6 +109,7 @@ return [
         'alone' => 'Sam',
         'location_adjusted_values' => 'Ulica: :streets, broj: :numbers',
         'location_exact' => 'Tačna lokacija',
+        'manual_location' => 'Ručni unos lokacije',
         'filters' => [
             'approval_status' => 'Status',
             'activity_status' => 'Aktivnost',

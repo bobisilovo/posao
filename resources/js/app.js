@@ -52,6 +52,7 @@ const initWorkArrivalForm = () => {
     const aloneButton = form.querySelector('[data-arrived-alone-toggle]');
     const aloneHidden = form.querySelector('[data-arrived-alone]');
 
+    const locationModeInput = form.querySelector('[data-location-mode]');
     const locationConfirmedInput = form.querySelector('[data-location-confirmed]');
     const locationStatus = form.querySelector('[data-location-status]');
     const locationDetails = form.querySelector('[data-location-details]');
@@ -65,6 +66,11 @@ const initWorkArrivalForm = () => {
     const locationConfirm = form.querySelector('[data-location-confirm]');
     const locationConfirmedMessage = form.querySelector('[data-location-confirmed-message]');
     const locationPreview = form.querySelector('[data-adjusted-preview]');
+    const locationManualToggle = form.querySelector('[data-location-manual-toggle]');
+    const locationManual = form.querySelector('[data-location-manual]');
+    const locationManualCancel = form.querySelector('[data-location-manual-cancel]');
+    const manualStreetInput = form.querySelector('[data-manual-street]');
+    const manualHouseNumberInput = form.querySelector('[data-manual-house-number]');
 
     const streetSelect = form.querySelector('[data-street-offset]');
     const numberSelect = form.querySelector('[data-number-offset]');
@@ -191,8 +197,66 @@ const initWorkArrivalForm = () => {
         }
     };
 
+    const setManualInputsRequired = (required) => {
+        [manualStreetInput, manualHouseNumberInput].forEach((input) => {
+            if (input) {
+                input.required = required;
+            }
+        });
+    };
+
+    const enterManualLocation = ({ focus = true } = {}) => {
+        if (locationModeInput) {
+            locationModeInput.value = 'manual';
+        }
+
+        baseLocation = null;
+
+        if (detectedLatitudeInput) {
+            detectedLatitudeInput.value = '';
+        }
+
+        if (detectedLongitudeInput) {
+            detectedLongitudeInput.value = '';
+        }
+
+        if (locationAccuracyInput) {
+            locationAccuracyInput.value = '';
+        }
+
+        if (locationConfirmedInput) {
+            locationConfirmedInput.value = '1';
+        }
+
+        hide(locationStatus);
+        hide(locationDetails);
+        hide(locationActions);
+        hide(locationAdjust);
+        hide(locationRetry);
+        hide(locationConfirmedMessage);
+        hide(locationManualToggle);
+        show(locationManual);
+        setManualInputsRequired(true);
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+
+        if (focus) {
+            manualStreetInput?.focus();
+        }
+    };
+
     const requestLocation = () => {
         resetLocationConfirmation();
+
+        if (locationModeInput) {
+            locationModeInput.value = 'gps';
+        }
+
+        setManualInputsRequired(false);
+        hide(locationManual);
+        show(locationManualToggle);
 
         baseLocation = null;
 
@@ -322,6 +386,22 @@ const initWorkArrivalForm = () => {
         requestLocation();
     });
 
+    locationManualToggle?.addEventListener('click', () => {
+        enterManualLocation();
+    });
+
+    locationManualCancel?.addEventListener('click', () => {
+        if (manualStreetInput) {
+            manualStreetInput.value = '';
+        }
+
+        if (manualHouseNumberInput) {
+            manualHouseNumberInput.value = '';
+        }
+
+        requestLocation();
+    });
+
     const handleOffsetChange = () => {
         resetLocationConfirmation();
         updateAdjustedPreview();
@@ -331,7 +411,7 @@ const initWorkArrivalForm = () => {
     numberSelect?.addEventListener('change', handleOffsetChange);
 
     form.addEventListener('submit', (event) => {
-        if (locationConfirmedInput?.value !== '1') {
+        if (locationModeInput?.value !== 'manual' && locationConfirmedInput?.value !== '1') {
             event.preventDefault();
 
             if (locationStatus) {
@@ -342,7 +422,11 @@ const initWorkArrivalForm = () => {
         }
     });
 
-    requestLocation();
+    if (locationModeInput?.value === 'manual') {
+        enterManualLocation({ focus: false });
+    } else {
+        requestLocation();
+    }
 };
 
 initWorkTimer();

@@ -40,7 +40,25 @@ class WorkSessionFactory extends Factory
             'street_offset' => 0,
             'number_offset' => 0,
             'location_adjusted' => false,
+            'manual_street' => null,
+            'manual_house_number' => null,
         ];
+    }
+
+    public function manualLocation(string $street = 'Knez Mihailova', string $houseNumber = '12A'): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'detected_latitude' => null,
+            'detected_longitude' => null,
+            'latitude' => null,
+            'longitude' => null,
+            'location_accuracy' => null,
+            'street_offset' => 0,
+            'number_offset' => 0,
+            'location_adjusted' => false,
+            'manual_street' => $street,
+            'manual_house_number' => $houseNumber,
+        ]);
     }
 
     public function forEmployee(User $employee): static

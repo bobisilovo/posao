@@ -92,6 +92,59 @@ test('employee arrival is stored as pending with adjusted coordinates', function
         ]));
 });
 
+test('employee can submit a manual address and house number when geolocation fails', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($employee)->post(route('work.store'), [
+        'location_mode' => 'manual',
+        'arrived_alone' => '1',
+        'manual_street' => 'Кнез Михаилова',
+        'manual_house_number' => '12A',
+    ])->assertRedirect(route('home'))
+        ->assertSessionHas('status', __('messages.work.flash.arrived'));
+
+    $session = WorkSession::query()->sole();
+
+    expect($session->approval_status)->toBe(WorkSessionStatus::Pending)
+        ->and($session->activity_status)->toBe(WorkActivityStatus::Working)
+        ->and($session->detected_latitude)->toBeNull()
+        ->and($session->detected_longitude)->toBeNull()
+        ->and($session->latitude)->toBeNull()
+        ->and($session->longitude)->toBeNull()
+        ->and($session->manual_street)->toBe(Transliteration::toLatin('Кнез Михаилова'))
+        ->and($session->manual_house_number)->toBe('12A')
+        ->and($session->usesManualLocation())->toBeTrue();
+
+    $this->actingAs($employee)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee(__('messages.work.location.manual_summary', [
+            'address' => trim(Transliteration::forLocale($session->manual_street).' '.$session->manual_house_number),
+        ]));
+});
+
+test('manual location requires both street and house number without requiring coordinates', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($employee)
+        ->from(route('home', ['start' => 1]))
+        ->post(route('work.store'), [
+            'location_mode' => 'manual',
+            'arrived_alone' => '1',
+            'manual_street' => '',
+            'manual_house_number' => '',
+        ])
+        ->assertRedirect(route('home', ['start' => 1]))
+        ->assertSessionHasErrors(['manual_street', 'manual_house_number']);
+
+    expect(session('errors')->has('detected_latitude'))->toBeFalse()
+        ->and(session('errors')->has('detected_longitude'))->toBeFalse()
+        ->and(session('errors')->has('location_confirmed'))->toBeFalse()
+        ->and(WorkSession::query()->count())->toBe(0);
+});
+
 test('employee can arrive alone without entering a companion', function () {
     $institution = Institution::factory()->create();
     $employee = User::factory()->employee($institution)->create();
@@ -414,6 +467,29 @@ test('admin panel reject action requires a visible explanation and stores it', f
     expect($session->approval_status)->toBe(WorkSessionStatus::Rejected)
         ->and($session->rejected_by_id)->toBe($admin->id)
         ->and($session->rejection_reason)->toBe('Nije tačna lokacija.');
+});
+
+test('manual location arrivals show their address in the admin panel', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+    $admin = User::factory()->admin($institution)->create();
+    $session = WorkSession::factory()
+        ->forEmployee($employee)
+        ->manualLocation('Knez Mihailova', '12A')
+        ->create();
+
+    $displayStreet = Transliteration::forLocale('Knez Mihailova');
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListWorkSessions::class)
+        ->assertSee(Transliteration::forLocale('Knez Mihailova 12A'));
+
+    $this->get("/admin/work-sessions/{$session->id}")
+        ->assertOk()
+        ->assertSee($displayStreet)
+        ->assertSee('12A')
+        ->assertSee(__('admin.work_sessions.manual_location'));
 });
 
 test('employees cannot access the work sessions admin resource', function () {

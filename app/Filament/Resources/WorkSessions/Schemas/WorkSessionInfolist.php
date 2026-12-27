@@ -75,12 +75,21 @@ class WorkSessionInfolist
                             ->placeholder('-'),
                         TextEntry::make('location_adjustment')
                             ->label(__('admin.work_sessions.fields.location_adjustment'))
-                            ->getStateUsing(fn (WorkSession $record): string => $record->location_adjusted
-                                ? __('admin.work_sessions.location_adjusted_values', [
-                                    'streets' => $record->street_offset,
-                                    'numbers' => $record->number_offset,
-                                ])
-                                : __('admin.work_sessions.location_exact')),
+                            ->getStateUsing(fn (WorkSession $record): string => $record->usesManualLocation()
+                                ? __('admin.work_sessions.manual_location')
+                                : ($record->location_adjusted
+                                    ? __('admin.work_sessions.location_adjusted_values', [
+                                        'streets' => $record->street_offset,
+                                        'numbers' => $record->number_offset,
+                                    ])
+                                    : __('admin.work_sessions.location_exact'))),
+                        TextEntry::make('manual_street')
+                            ->label(__('admin.work_sessions.fields.manual_address'))
+                            ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
+                            ->placeholder('-'),
+                        TextEntry::make('manual_house_number')
+                            ->label(__('admin.work_sessions.fields.manual_house_number'))
+                            ->placeholder('-'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

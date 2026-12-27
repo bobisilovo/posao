@@ -119,6 +119,25 @@ test('admin login page uses the same login form and redirects to the admin panel
     $this->assertAuthenticatedAs($admin);
 });
 
+test('an employee can switch to a staff account through the admin login', function () {
+    $institution = Institution::factory()->create();
+    $employee = User::factory()->employee($institution)->create();
+    $admin = User::factory()->admin($institution)->create();
+
+    $this->actingAs($employee);
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('action="'.route('admin.login.store').'"', false);
+
+    $this->post('/admin/login', [
+        'email' => $admin->email,
+        'password' => 'password',
+    ])->assertRedirect(route('filament.admin.pages.dashboard'));
+
+    $this->assertAuthenticatedAs($admin);
+});
+
 test('regular users and employees cannot sign in through the admin login', function () {
     $institution = Institution::factory()->create();
 
@@ -170,11 +189,13 @@ test('staff without an institution or with a wrong password cannot sign in throu
         ->and(auth()->check())->toBeFalse();
 });
 
-test('authenticated users are redirected away from login and admin login pages', function () {
+test('authenticated users are redirected away from login while only panel users skip admin login', function () {
     $user = User::factory()->create();
     $superAdmin = User::factory()->superAdmin()->create();
 
     $this->actingAs($user)->get('/login')->assertRedirect(route('home'));
-    $this->actingAs($user)->get('/admin/login')->assertRedirect(route('home'));
+    $this->actingAs($user)->get('/admin/login')
+        ->assertOk()
+        ->assertSee('action="'.route('admin.login.store').'"', false);
     $this->actingAs($superAdmin)->get('/admin/login')->assertRedirect(route('filament.admin.pages.dashboard'));
 });

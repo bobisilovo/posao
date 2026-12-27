@@ -53,6 +53,14 @@ class WorkSessionsTable
                     ->label(__('admin.work_sessions.fields.activity_status'))
                     ->badge()
                     ->sortable(),
+                TextColumn::make('location_summary')
+                    ->label(__('admin.work_sessions.fields.location'))
+                    ->getStateUsing(fn (WorkSession $record): string => $record->usesManualLocation()
+                        ? Transliteration::forLocale(trim(($record->manual_street ?? '').' '.($record->manual_house_number ?? '')))
+                        : ($record->latitude !== null && $record->longitude !== null
+                            ? number_format((float) $record->latitude, 7).', '.number_format((float) $record->longitude, 7)
+                            : '-'))
+                    ->placeholder('-'),
                 TextColumn::make('finished_at')
                     ->label(__('admin.work_sessions.fields.finished_at'))
                     ->dateTime('d.m.Y H:i')
@@ -81,6 +89,8 @@ class WorkSessionsTable
                 $query->where(function (Builder $query) use ($variants): void {
                     foreach ($variants as $variant) {
                         $query->orWhere('arrived_with', 'like', "%{$variant}%");
+                        $query->orWhere('manual_street', 'like', "%{$variant}%");
+                        $query->orWhere('manual_house_number', 'like', "%{$variant}%");
                         $query->orWhereHas('user', function (Builder $query) use ($variant): void {
                             $query->orWhere('first_name', 'like', "%{$variant}%")
                                 ->orWhere('last_name', 'like', "%{$variant}%")

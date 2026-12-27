@@ -28,18 +28,38 @@ class WorkSessionController extends Controller
         $data = $request->validated();
         $arrivedAlone = $request->boolean('arrived_alone');
         $arrivedWith = trim((string) ($data['arrived_with'] ?? ''));
+        $isManualLocation = ($data['location_mode'] ?? 'gps') === 'manual';
 
-        $detectedLatitude = (float) $data['detected_latitude'];
-        $detectedLongitude = (float) $data['detected_longitude'];
-        $streetOffset = (int) ($data['street_offset'] ?? 0);
-        $numberOffset = (int) ($data['number_offset'] ?? 0);
+        $detectedLatitude = null;
+        $detectedLongitude = null;
+        $latitude = null;
+        $longitude = null;
+        $locationAccuracy = null;
+        $streetOffset = 0;
+        $numberOffset = 0;
+        $manualStreet = null;
+        $manualHouseNumber = null;
 
-        $adjusted = LocationAdjuster::adjust(
-            $detectedLatitude,
-            $detectedLongitude,
-            $streetOffset,
-            $numberOffset,
-        );
+        if ($isManualLocation) {
+            $manualStreet = Transliteration::toLatin(trim((string) $data['manual_street']));
+            $manualHouseNumber = Transliteration::toLatin(trim((string) $data['manual_house_number']));
+        } else {
+            $detectedLatitude = (float) $data['detected_latitude'];
+            $detectedLongitude = (float) $data['detected_longitude'];
+            $locationAccuracy = isset($data['location_accuracy']) ? (float) $data['location_accuracy'] : null;
+            $streetOffset = (int) ($data['street_offset'] ?? 0);
+            $numberOffset = (int) ($data['number_offset'] ?? 0);
+
+            $adjusted = LocationAdjuster::adjust(
+                $detectedLatitude,
+                $detectedLongitude,
+                $streetOffset,
+                $numberOffset,
+            );
+
+            $latitude = $adjusted['latitude'];
+            $longitude = $adjusted['longitude'];
+        }
 
         WorkSession::query()->create([
             'user_id' => $user->getKey(),
@@ -51,12 +71,14 @@ class WorkSessionController extends Controller
             'arrived_with' => $arrivedAlone || $arrivedWith === '' ? null : Transliteration::toLatin($arrivedWith),
             'detected_latitude' => $detectedLatitude,
             'detected_longitude' => $detectedLongitude,
-            'latitude' => $adjusted['latitude'],
-            'longitude' => $adjusted['longitude'],
-            'location_accuracy' => isset($data['location_accuracy']) ? (float) $data['location_accuracy'] : null,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'location_accuracy' => $locationAccuracy,
             'street_offset' => $streetOffset,
             'number_offset' => $numberOffset,
-            'location_adjusted' => $streetOffset !== 0 || $numberOffset !== 0,
+            'location_adjusted' => ! $isManualLocation && ($streetOffset !== 0 || $numberOffset !== 0),
+            'manual_street' => $manualStreet,
+            'manual_house_number' => $manualHouseNumber,
         ]);
 
         return redirect()

@@ -52,6 +52,13 @@
                     &middot;
                     {{ __('messages.work.arrived_with', ['with' => $activeSession->arrived_alone ? __('messages.work.alone') : \App\Support\Transliteration::forLocale($activeSession->arrived_with)]) }}
                 </p>
+                @if ($activeSession->usesManualLocation())
+                    <p class="mt-1 text-sm text-slate-600">
+                        {{ __('messages.work.location.manual_summary', [
+                            'address' => trim(\App\Support\Transliteration::forLocale($activeSession->manual_street).' '.$activeSession->manual_house_number),
+                        ]) }}
+                    </p>
+                @endif
             </div>
 
             <div class="mt-5 space-y-2 text-center text-sm">
@@ -143,6 +150,7 @@
                       data-meters-per-number="{{ \App\Support\LocationAdjuster::METERS_PER_NUMBER }}"
                       class="mt-5 space-y-5">
                     @csrf
+                    <input type="hidden" name="location_mode" value="{{ old('location_mode', 'gps') }}" data-location-mode>
                     <input type="hidden" name="location_confirmed" value="0" data-location-confirmed>
 
                     <div>
@@ -170,7 +178,7 @@
 
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-4" data-location-panel>
                         <h3 class="text-sm font-semibold text-slate-900">{{ __('messages.work.location.title') }}</h3>
-                        <p class="mt-2 text-sm text-slate-600" data-location-status>
+                        <p @class(['mt-2 text-sm text-slate-600', 'hidden' => old('location_mode') === 'manual']) data-location-status>
                             {{ __('messages.work.location.requesting') }}
                         </p>
 
@@ -196,6 +204,58 @@
                                 class="mt-3 hidden rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                             {{ __('messages.work.actions.retry_location') }}
                         </button>
+
+                        <button type="button" data-location-manual-toggle
+                                @class([
+                                    'mt-3 block text-sm font-semibold text-indigo-600 hover:text-indigo-500',
+                                    'hidden' => old('location_mode') === 'manual',
+                                ])>
+                            {{ __('messages.work.actions.manual_location') }}
+                        </button>
+
+                        <div @class([
+                            'mt-4 space-y-4 rounded-lg border border-slate-200 bg-white p-4',
+                            'hidden' => old('location_mode') !== 'manual',
+                        ]) data-location-manual>
+                            <p class="text-xs leading-relaxed text-slate-500">{{ __('messages.work.location.manual_help') }}</p>
+
+                            <div>
+                                <label for="manual_street" class="block text-sm font-medium text-slate-700">
+                                    {{ __('messages.work.fields.manual_street') }}
+                                </label>
+                                <input id="manual_street" name="manual_street" type="text"
+                                       value="{{ old('manual_street') }}"
+                                       maxlength="255" autocomplete="street-address"
+                                       placeholder="{{ __('messages.work.fields.manual_street_placeholder') }}"
+                                       data-manual-street
+                                       @if (old('location_mode') === 'manual') required @endif
+                                       class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 @error('manual_street') border-rose-400 @enderror">
+                                @error('manual_street')
+                                    <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="manual_house_number" class="block text-sm font-medium text-slate-700">
+                                    {{ __('messages.work.fields.manual_house_number') }}
+                                </label>
+                                <input id="manual_house_number" name="manual_house_number" type="text"
+                                       value="{{ old('manual_house_number') }}"
+                                       maxlength="32" autocomplete="off"
+                                       placeholder="{{ __('messages.work.fields.manual_house_number_placeholder') }}"
+                                       data-manual-house-number
+                                       @if (old('location_mode') === 'manual') required @endif
+                                       class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 @error('manual_house_number') border-rose-400 @enderror">
+                                @error('manual_house_number')
+                                    <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <button type="button" data-location-manual-cancel
+                                    class="text-sm font-semibold text-slate-600 hover:text-slate-800">
+                                {{ __('messages.work.actions.try_automatic_location') }}
+                            </button>
+                        </div>
 
                         <div class="mt-4 hidden space-y-4 rounded-lg border border-slate-200 bg-white p-4" data-location-adjust>
                             <p class="text-xs leading-relaxed text-slate-500">{{ __('messages.work.location.adjust_help') }}</p>

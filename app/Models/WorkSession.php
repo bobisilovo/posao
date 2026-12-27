@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'street_offset',
     'number_offset',
     'location_adjusted',
+    'manual_street',
+    'manual_house_number',
 ])]
 class WorkSession extends Model
 {
@@ -131,6 +133,11 @@ class WorkSession extends Model
                 WorkSessionStatus::Approved->value,
             ])
             ->where('activity_status', '!=', WorkActivityStatus::Finished->value);
+    }
+
+    public function usesManualLocation(): bool
+    {
+        return $this->manual_street !== null || $this->manual_house_number !== null;
     }
 
     public function isActive(): bool

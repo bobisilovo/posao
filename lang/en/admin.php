@@ -87,6 +87,8 @@ return [
             'location' => 'Recorded location',
             'location_accuracy' => 'Location accuracy',
             'location_adjustment' => 'Location adjustment',
+            'manual_address' => 'Manually entered address',
+            'manual_house_number' => 'House number',
             'approved_by' => 'Approved by',
             'approved_at' => 'Approved at',
             'rejected_by' => 'Rejected by',
@@ -107,6 +109,7 @@ return [
         'alone' => 'Alone',
         'location_adjusted_values' => 'Street: :streets, number: :numbers',
         'location_exact' => 'Exact location',
+        'manual_location' => 'Manual location entry',
         'filters' => [
             'approval_status' => 'Status',
             'activity_status' => 'Activity',

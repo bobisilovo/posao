@@ -14,10 +14,8 @@ class AdminAuthenticatedSessionController extends Controller
 {
     public function __invoke(Request $request): View|RedirectResponse
     {
-        if ($request->user() instanceof User) {
-            return $request->user()->canAccessPanel(Filament::getPanel('admin'))
-                ? redirect()->route('filament.admin.pages.dashboard')
-                : redirect()->route('home');
+        if ($request->user() instanceof User && $request->user()->canAccessPanel(Filament::getPanel('admin'))) {
+            return redirect()->route('filament.admin.pages.dashboard');
         }
 
         return view('auth.login', [
