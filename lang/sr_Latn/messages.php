@@ -170,6 +170,7 @@ return [
             'address_corrected' => 'Korigovana adresa',
             'site_label' => 'Gradilište',
             'site_value' => 'Gradilište: :site',
+            'permission_denied' => 'Dozvola za lokaciju je odbijena. Omogućite lokaciju u pregledaču ili ručno unesite adresu.',
             'manual_fallback' => 'Niste u radijusu nijednog gradilišta. Unesite adresu ručno kako bi zaposleni mogli da je provere.',
             'manual_address_recorded' => 'Adresa je van radijusa gradilišta i biće poslata na proveru.',
             'no_site_matched' => 'Nijedno gradilište ne odgovara ovoj lokaciji.',

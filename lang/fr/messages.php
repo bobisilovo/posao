@@ -170,6 +170,7 @@ return [
             'address_corrected' => 'Adresse corrigée',
             'site_label' => 'Chantier',
             'site_value' => 'Chantier : :site',
+            'permission_denied' => 'L’autorisation de localisation a été refusée. Autorisez la localisation dans le navigateur ou saisissez l’adresse manuellement.',
             'manual_fallback' => 'Vous n’êtes pas dans le rayon d’un chantier. Saisissez l’adresse manuellement pour que le personnel puisse la vérifier.',
             'manual_address_recorded' => 'L’adresse est en dehors du rayon du chantier et sera envoyée pour validation.',
             'no_site_matched' => 'Aucun chantier ne correspond à cette localisation.',

@@ -535,6 +535,7 @@ const initWorkArrivalForm = () => {
                 if (!data) {
                     setStatus(translations.unavailable ?? '', 'error');
                     show(locationRetry);
+                    show(locationManual);
                     return;
                 }
 
@@ -559,6 +560,7 @@ const initWorkArrivalForm = () => {
             .catch(() => {
                 setStatus(translations.unavailable ?? '', 'error');
                 show(locationRetry);
+                show(locationManual);
             });
     };
 
@@ -587,9 +589,11 @@ const initWorkArrivalForm = () => {
         hide(locationManual);
         setStatus(translations.requesting ?? '', 'slate');
 
-        if (!('geolocation' in navigator)) {
-            setStatus(translations.unavailable ?? '', 'error');
+        if (!('geolocation' in navigator) || window.isSecureContext === false) {
+            setStatus(translations.permissionDenied ?? translations.unavailable ?? '', 'error');
             show(locationRetry);
+            show(locationManual);
+            showCorrection();
             return;
         }
 
@@ -611,9 +615,21 @@ const initWorkArrivalForm = () => {
 
                 checkLocation(latitude, longitude, accuracy);
             },
-            () => {
-                setStatus(translations.unavailable ?? '', 'error');
+            (error) => {
+                const denied = error?.code === 1;
+
+                setStatus(
+                    denied
+                        ? (translations.permissionDenied ?? translations.unavailable ?? '')
+                        : (translations.unavailable ?? ''),
+                    'error',
+                );
                 show(locationRetry);
+                show(locationManual);
+
+                if (denied) {
+                    showCorrection();
+                }
             },
             {
                 enableHighAccuracy: true,
@@ -1090,3 +1106,11 @@ initWorkArrivalForm();
 initPinLock();
 initPinSettings();
 initLogoutCleanup();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {
+            // PWA installability is optional; the website keeps working.
+        });
+    });
+}

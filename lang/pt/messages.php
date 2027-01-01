@@ -170,6 +170,7 @@ return [
             'address_corrected' => 'Morada corrigida',
             'site_label' => 'Obra',
             'site_value' => 'Obra: :site',
+            'permission_denied' => 'A permissão de localização foi negada. Permita a localização no navegador ou introduza a morada manualmente.',
             'manual_fallback' => 'Não está dentro do raio de uma obra. Introduza a morada manualmente para que o pessoal possa verificá-la.',
             'manual_address_recorded' => 'A morada está fora do raio da obra e será enviada para aprovação.',
             'no_site_matched' => 'Nenhuma obra corresponde a esta localização.',

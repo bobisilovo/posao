@@ -357,6 +357,7 @@
                         'addressRequired' => __('messages.work.location.address_required'),
                         'addressNotFound' => __('messages.work.location.address_not_found'),
                         'manualFallback' => __('messages.work.location.manual_fallback'),
+                        'permissionDenied' => __('messages.work.location.permission_denied'),
                         'manualAddressRecorded' => __('messages.work.location.manual_address_recorded'),
                         'siteLabel' => __('messages.work.location.site_label'),
                         'siteValue' => __('messages.work.location.site_value', ['site' => '__SITE__']),

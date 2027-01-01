@@ -170,6 +170,7 @@ return [
             'address_corrected' => 'Corrected address',
             'site_label' => 'Work site',
             'site_value' => 'Work site: :site',
+            'permission_denied' => 'Location permission was denied. Allow location access in the browser, or enter the address manually.',
             'manual_fallback' => 'You are not within the radius of a work site. Enter the address manually so staff can verify it.',
             'manual_address_recorded' => 'The address is outside the work site radius and will be sent to staff for approval.',
             'no_site_matched' => 'No work site matched this location.',

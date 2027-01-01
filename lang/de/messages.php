@@ -170,6 +170,7 @@ return [
             'address_corrected' => 'Korrigierte Adresse',
             'site_label' => 'Baustelle',
             'site_value' => 'Baustelle: :site',
+            'permission_denied' => 'Die Standortberechtigung wurde abgelehnt. Erlauben Sie den Standort im Browser oder geben Sie die Adresse manuell ein.',
             'manual_fallback' => 'Sie befinden sich nicht im Radius einer Baustelle. Geben Sie die Adresse manuell ein, damit das Personal sie prüfen kann.',
             'manual_address_recorded' => 'Die Adresse liegt außerhalb des Baustellenradius und wird zur Prüfung gesendet.',
             'no_site_matched' => 'Keine Baustelle passt zu diesem Standort.',
