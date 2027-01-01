@@ -76,7 +76,13 @@ class MonthlyAttendance extends Page
      *     month: string,
      *     month_label: string,
      *     days: list<int>,
-     *     rows: list<array{rb: int, first_name: string, last_name: string, days: array<int, string>}>
+     *     rows: list<array{
+     *         rb: int,
+     *         first_name: string,
+     *         last_name: string,
+     *         total_label: string,
+     *         days: array<int, array{worked: bool, hours: float, label: string, overtime: bool}>
+     *     }>
      * }
      */
     public function getAttendanceMatrix(): array
@@ -86,16 +92,19 @@ class MonthlyAttendance extends Page
         $days = range(1, $monthStart->daysInMonth);
         $actor = auth()->user();
 
+        $emptyMatrix = [
+            'month' => $this->month,
+            'month_label' => $monthStart->format('m/Y'),
+            'days' => $days,
+            'rows' => [],
+        ];
+
         if (! $actor instanceof User || ! $actor->role->isStaff()) {
-            return [
-                'month' => $this->month,
-                'month_label' => $monthStart->format('m/Y'),
-                'days' => $days,
-                'rows' => [],
-            ];
+            return $emptyMatrix;
         }
 
         $employees = User::query()
+            ->with('institution')
             ->where('role', UserRole::Employee->value)
             ->visibleTo($actor)
             ->orderBy('last_name')
@@ -103,44 +112,68 @@ class MonthlyAttendance extends Page
             ->get();
 
         if ($employees->isEmpty()) {
-            return [
-                'month' => $this->month,
-                'month_label' => $monthStart->format('m/Y'),
-                'days' => $days,
-                'rows' => [],
-            ];
+            return $emptyMatrix;
         }
 
-        $workedByUser = [];
+        $sessionsByUserDay = [];
 
         WorkSession::query()
             ->whereIn('user_id', $employees->pluck('id'))
             ->where('approval_status', WorkSessionStatus::Approved->value)
             ->whereBetween('arrived_at', [$monthStart, $monthEnd])
-            ->get(['user_id', 'arrived_at'])
-            ->each(function (WorkSession $session) use (&$workedByUser): void {
+            ->get()
+            ->each(function (WorkSession $session) use (&$sessionsByUserDay): void {
                 if ($session->arrived_at === null) {
                     return;
                 }
 
-                $workedByUser[$session->user_id][$session->arrived_at->day] = true;
+                $sessionsByUserDay[$session->user_id][$session->arrived_at->day][] = $session;
             });
 
         $rows = [];
 
         foreach ($employees as $index => $employee) {
             $cells = [];
+            $monthSeconds = 0;
+            $dailyLimit = $employee->institution?->max_daily_hours !== null
+                ? (float) $employee->institution->max_daily_hours
+                : null;
 
             foreach ($days as $day) {
-                $cells[$day] = isset($workedByUser[$employee->getKey()][$day])
-                    ? __('admin.attendance.worked')
-                    : __('admin.attendance.not_worked');
+                /** @var list<WorkSession> $daySessions */
+                $daySessions = $sessionsByUserDay[$employee->getKey()][$day] ?? [];
+
+                if ($daySessions === []) {
+                    $cells[$day] = [
+                        'worked' => false,
+                        'hours' => 0.0,
+                        'label' => '0',
+                        'overtime' => false,
+                    ];
+
+                    continue;
+                }
+
+                $seconds = array_sum(array_map(
+                    static fn (WorkSession $session): int => $session->recognizedSeconds(),
+                    $daySessions,
+                ));
+                $hours = round($seconds / 3600, 2);
+                $monthSeconds += $seconds;
+
+                $cells[$day] = [
+                    'worked' => true,
+                    'hours' => $hours,
+                    'label' => self::formatHours($hours),
+                    'overtime' => $dailyLimit !== null && $hours > $dailyLimit,
+                ];
             }
 
             $rows[] = [
                 'rb' => $index + 1,
                 'first_name' => Transliteration::forLocale($employee->first_name),
                 'last_name' => Transliteration::forLocale($employee->last_name),
+                'total_label' => self::formatHours(round($monthSeconds / 3600, 2)),
                 'days' => $cells,
             ];
         }
@@ -151,6 +184,13 @@ class MonthlyAttendance extends Page
             'days' => $days,
             'rows' => $rows,
         ];
+    }
+
+    public static function formatHours(float $hours): string
+    {
+        $formatted = number_format($hours, 2, '.', '');
+
+        return rtrim(rtrim($formatted, '0'), '.') ?: '0';
     }
 
     private function monthStart(): CarbonImmutable

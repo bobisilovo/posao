@@ -87,7 +87,16 @@ class WorkSessionResource extends Resource
     {
         $actor = auth()->user();
 
-        $query = WorkSession::query()->with(['user', 'institution', 'approvedBy', 'rejectedBy']);
+        $query = WorkSession::query()->with([
+            'user',
+            'institution',
+            'workSite',
+            'companions',
+            'approvedBy',
+            'rejectedBy',
+            'copiedBy',
+            'sourceWorkSession.user',
+        ]);
 
         if ($actor instanceof User) {
             $query->visibleTo($actor);

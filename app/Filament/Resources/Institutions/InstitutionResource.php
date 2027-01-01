@@ -10,6 +10,7 @@ use App\Filament\Resources\Institutions\Schemas\InstitutionForm;
 use App\Filament\Resources\Institutions\Schemas\InstitutionInfolist;
 use App\Filament\Resources\Institutions\Tables\InstitutionsTable;
 use App\Models\Institution;
+use App\Models\User;
 use App\Support\Transliteration;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -52,7 +53,17 @@ class InstitutionResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return Institution::query()->withCount('users');
+        $actor = auth()->user();
+
+        $query = Institution::query()->withCount('users');
+
+        if ($actor instanceof User) {
+            $query->visibleTo($actor);
+        } else {
+            $query->whereRaw('1 = 0');
+        }
+
+        return $query;
     }
 
     public static function getRecordTitle(?Model $record): string|Htmlable|null

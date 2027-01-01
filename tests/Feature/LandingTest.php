@@ -33,11 +33,29 @@ test('landing page language switcher is a dropdown with flags for every supporte
         ->assertSee('data-language-flag="rs"', false)
         ->assertSee('data-language-flag="gb"', false)
         ->assertSee('data-language-flag="fr"', false)
+        ->assertSee('data-language-flag="de"', false)
+        ->assertSee('data-language-flag="pt"', false)
         ->assertSee(route('locale.switch', 'sr_Cyrl'), false)
         ->assertSee(route('locale.switch', 'sr_Latn'), false)
         ->assertSee(route('locale.switch', 'en'), false)
         ->assertSee(route('locale.switch', 'fr'), false)
-        ->assertSee('Français');
+        ->assertSee(route('locale.switch', 'de'), false)
+        ->assertSee(route('locale.switch', 'pt'), false)
+        ->assertSee('Français')
+        ->assertSee('Deutsch')
+        ->assertSee('Português');
+});
+
+test('german and portuguese translations are available', function () {
+    $this->withSession(['locale' => 'de'])
+        ->get('/')
+        ->assertOk()
+        ->assertSee('Erfassung der Ankunft der Mitarbeiter');
+
+    $this->withSession(['locale' => 'pt'])
+        ->get('/')
+        ->assertOk()
+        ->assertSee('Registo de chegada dos funcionários');
 });
 
 test('french translations are available', function () {
@@ -50,5 +68,5 @@ test('french translations are available', function () {
 });
 
 test('unknown locale returns 404', function () {
-    $this->get(route('locale.switch', 'de'))->assertNotFound();
+    $this->get(route('locale.switch', 'xx'))->assertNotFound();
 });

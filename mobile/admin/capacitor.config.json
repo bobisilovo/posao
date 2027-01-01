@@ -1,0 +1,15 @@
+{
+  "appId": "com.tvojadomena.posao.admin",
+  "appName": "Posao Admin",
+  "webDir": "www",
+  "server": {
+    "url": "https://posao.dev.kuca/admin",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}

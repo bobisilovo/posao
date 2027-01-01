@@ -5,6 +5,7 @@ namespace App\Actions\WorkSessions;
 use App\Enums\WorkSessionStatus;
 use App\Models\User;
 use App\Models\WorkSession;
+use App\Notifications\WorkSessionReviewedNotification;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -41,6 +42,8 @@ class RejectWorkSession
             'approved_by_id' => null,
             'approved_at' => null,
         ])->save();
+
+        $workSession->user?->notify(new WorkSessionReviewedNotification($workSession->getKey(), false, $reason));
 
         return $workSession->refresh();
     }

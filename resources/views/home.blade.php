@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends(auth()->check() && auth()->user()->isEmployee() ? 'layouts.employee' : 'layouts.app')
 
 @section('content')
     @auth

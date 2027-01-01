@@ -100,6 +100,7 @@ class WorkSessionReviewActions
         return [
             self::approve(),
             self::reject(),
+            WorkSessionCopyAction::make(),
         ];
     }
 }

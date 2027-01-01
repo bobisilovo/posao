@@ -87,6 +87,8 @@ return [
         'sr_Latn' => 'Srpski (latinica)',
         'en' => 'English',
         'fr' => 'Français',
+        'de' => 'Deutsch',
+        'pt' => 'Português',
     ],
 
     'locale_countries' => [
@@ -94,6 +96,8 @@ return [
         'sr_Latn' => 'rs',
         'en' => 'gb',
         'fr' => 'fr',
+        'de' => 'de',
+        'pt' => 'pt',
     ],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

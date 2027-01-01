@@ -92,6 +92,34 @@ test('directors and employees cannot open the edit page', function () {
     $this->actingAs($employee)->get("/admin/users/{$target->id}/edit")->assertForbidden();
 });
 
+test('director can edit employees in their institution but not staff accounts', function () {
+    $institution = Institution::factory()->create();
+    $director = User::factory()->director($institution)->create();
+    $employee = User::factory()->employee($institution)->create();
+    $admin = User::factory()->admin($institution)->create();
+
+    $this->actingAs($director)
+        ->get("/admin/users/{$employee->id}/edit")
+        ->assertOk();
+
+    Livewire::test(EditUser::class, ['record' => $employee->getRouteKey()])
+        ->fillForm([
+            'first_name' => 'Izmenjeni',
+            'last_name' => $employee->last_name,
+            'email' => $employee->email,
+            'password' => '',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($employee->refresh()->first_name)->toBe('Izmenjeni')
+        ->and($employee->role->value)->toBe('employee');
+
+    $this->actingAs($director)
+        ->get("/admin/users/{$admin->id}/edit")
+        ->assertForbidden();
+});
+
 test('admin panel topbar shows the language switcher', function () {
     $superAdmin = User::factory()->superAdmin()->create();
 
@@ -196,13 +224,20 @@ test('admin can sign in to the panel with an uppercase email address', function 
     $this->assertAuthenticatedAs($admin);
 });
 
-test('only super admins can access the institutions resource', function () {
+test('staff can access the institutions resource for their own institution', function () {
     $institution = Institution::factory()->create();
+    $otherInstitution = Institution::factory()->create();
     $superAdmin = User::factory()->superAdmin()->create();
     $admin = User::factory()->admin($institution)->create();
+    $director = User::factory()->director($institution)->create();
+    $employee = User::factory()->employee($institution)->create();
 
     $this->actingAs($superAdmin)->get('/admin/institutions')->assertOk();
-    $this->actingAs($admin)->get('/admin/institutions')->assertForbidden();
+    $this->actingAs($admin)->get('/admin/institutions')->assertOk();
+    $this->actingAs($admin)->get("/admin/institutions/{$institution->id}/edit")->assertOk();
+    $this->actingAs($admin)->get("/admin/institutions/{$otherInstitution->id}/edit")->assertNotFound();
+    $this->actingAs($director)->get("/admin/institutions/{$institution->id}/edit")->assertOk();
+    $this->actingAs($employee)->get('/admin/institutions')->assertForbidden();
 });
 
 test('admin can create a user through the filament form in their own institution', function () {

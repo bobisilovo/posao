@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Absence;
 use App\Models\Activity;
 use App\Models\Institution;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkSession;
 use BackedEnum;
@@ -143,7 +145,7 @@ class ActivityLogger
             return (int) $subject->getKey();
         }
 
-        if ($subject instanceof User || $subject instanceof WorkSession) {
+        if ($subject instanceof User || $subject instanceof WorkSession || $subject instanceof Absence || $subject instanceof Task) {
             $institutionId = $subject->institution_id;
 
             return $institutionId === null ? null : (int) $institutionId;
@@ -170,6 +172,14 @@ class ActivityLogger
             $arrivedAt = $subject->arrived_at?->format('d.m.Y H:i');
 
             return trim($employee.($arrivedAt ? " — {$arrivedAt}" : ''));
+        }
+
+        if ($subject instanceof Absence) {
+            return trim(($subject->user?->full_name ?? '').' — '.$subject->start_date?->format('d.m.Y').' – '.$subject->end_date?->format('d.m.Y'));
+        }
+
+        if ($subject instanceof Task) {
+            return (string) $subject->title;
         }
 
         return class_basename($subject).' #'.$subject->getKey();

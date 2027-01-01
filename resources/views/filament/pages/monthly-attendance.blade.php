@@ -1,8 +1,6 @@
 <x-filament-panels::page>
     @php
         $matrix = $this->getAttendanceMatrix();
-        $workedValue = __('admin.attendance.worked');
-        $notWorkedValue = __('admin.attendance.not_worked');
     @endphp
 
     <style>
@@ -123,9 +121,25 @@
             background: #dcfce7;
             color: #166534;
         }
+        .attendance-cell--overtime {
+            background: #fee2e2;
+            color: #991b1b;
+            box-shadow: inset 0 0 0 1px #fca5a5;
+        }
         .attendance-cell--not-worked {
             background: #f1f5f9;
-            color: #64748b;
+            color: #94a3b8;
+        }
+        .attendance-cell--hours {
+            width: auto;
+            min-width: 2rem;
+            padding: 0 0.35rem;
+            border-radius: 0.5rem;
+        }
+        .attendance-total {
+            font-weight: 800;
+            color: #0f172a;
+            background: #f8fafc;
         }
         .attendance-empty {
             padding: 2rem 1rem;
@@ -151,7 +165,7 @@
             </button>
         </div>
 
-        <p class="attendance-legend">{{ __('admin.attendance.legend') }}</p>
+        <p class="attendance-legend">{{ __('admin.attendance.legend_hours') }}</p>
     </div>
 
     <div class="attendance-table-wrap">
@@ -164,6 +178,7 @@
                     @foreach ($matrix['days'] as $day)
                         <th title="{{ __('admin.attendance.day', ['day' => $day]) }}">{{ $day }}</th>
                     @endforeach
+                    <th class="attendance-total" title="{{ __('admin.attendance.total_hours') }}">{{ __('admin.attendance.total_short') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -175,17 +190,25 @@
                         @foreach ($matrix['days'] as $day)
                             @php($cell = $row['days'][$day])
                             <td>
-                                <span @class([
-                                    'attendance-cell',
-                                    'attendance-cell--worked' => $cell === $workedValue,
-                                    'attendance-cell--not-worked' => $cell === $notWorkedValue,
-                                ])>{{ $cell }}</span>
+                                @if ($cell['worked'])
+                                    <span @class([
+                                        'attendance-cell',
+                                        'attendance-cell--hours',
+                                        'attendance-cell--worked' => ! $cell['overtime'],
+                                        'attendance-cell--overtime' => $cell['overtime'],
+                                    ]) title="{{ __('admin.attendance.cell_hours', ['hours' => $cell['label']]) }}">
+                                        {{ $cell['label'] }}
+                                    </span>
+                                @else
+                                    <span class="attendance-cell attendance-cell--not-worked" title="{{ __('admin.attendance.not_worked') }}">0</span>
+                                @endif
                             </td>
                         @endforeach
+                        <td class="attendance-total">{{ $row['total_label'] }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ 3 + count($matrix['days']) }}" class="attendance-empty">
+                        <td colspan="{{ 4 + count($matrix['days']) }}" class="attendance-empty">
                             {{ __('admin.attendance.empty') }}
                         </td>
                     </tr>

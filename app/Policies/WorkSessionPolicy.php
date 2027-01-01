@@ -43,6 +43,11 @@ class WorkSessionPolicy
         return $this->canReview($actor, $workSession);
     }
 
+    public function copy(User $actor, WorkSession $workSession): bool
+    {
+        return $this->canReview($actor, $workSession);
+    }
+
     public function delete(User $actor, WorkSession $workSession): bool
     {
         return false;

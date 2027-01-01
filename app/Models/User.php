@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Enums\WorkSessionStatus;
 use App\Notifications\ResetPasswordNotification;
 use App\Support\Transliteration;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -69,6 +72,34 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $this->hasMany(WorkSession::class);
     }
 
+    /**
+     * @return BelongsToMany<WorkSession, $this>
+     */
+    public function accompaniedWorkSessions(): BelongsToMany
+    {
+        return $this->belongsToMany(WorkSession::class, 'work_session_companions', 'user_id', 'work_session_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Absence, $this>
+     */
+    public function absences(): HasMany
+    {
+        return $this->hasMany(Absence::class);
+    }
+
+    /**
+     * Tasks assigned to this employee (many-to-many).
+     *
+     * @return BelongsToMany<Task, $this>
+     */
+    public function assignedTasks(): BelongsToMany
+    {
+        return $this->belongsToMany(Task::class, 'task_assignees', 'user_id', 'task_id')
+            ->withTimestamps();
+    }
+
     public function activeWorkSession(): ?WorkSession
     {
         return $this->workSessions()
@@ -76,6 +107,15 @@ class User extends Authenticatable implements FilamentUser, HasName
             ->latest('arrived_at')
             ->latest('id')
             ->first();
+    }
+
+    public function todayElapsedSeconds(?CarbonInterface $at = null): int
+    {
+        return $this->workSessions()
+            ->whereDate('arrived_at', now()->toDateString())
+            ->where('approval_status', '!=', WorkSessionStatus::Rejected->value)
+            ->get()
+            ->sum(fn (WorkSession $session): int => $session->elapsedSeconds($at));
     }
 
     public function latestWorkSession(): ?WorkSession

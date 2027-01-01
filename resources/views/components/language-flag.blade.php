@@ -44,6 +44,23 @@
             </svg>
             @break
 
+        @case('de')
+            <svg viewBox="0 0 30 20" role="presentation" style="display:block;width:100%;height:100%;">
+                <rect width="30" height="6.67" fill="#000000" />
+                <rect y="6.67" width="30" height="6.67" fill="#DD0000" />
+                <rect y="13.33" width="30" height="6.67" fill="#FFCE00" />
+            </svg>
+            @break
+
+        @case('pt')
+            <svg viewBox="0 0 30 20" role="presentation" style="display:block;width:100%;height:100%;">
+                <rect width="12" height="20" fill="#006600" />
+                <rect x="12" width="18" height="20" fill="#FF0000" />
+                <circle cx="12" cy="10" r="3.6" fill="#FFFF00" stroke="#FFFFFF" stroke-width="0.5" />
+                <circle cx="12" cy="10" r="2.1" fill="#FF0000" />
+            </svg>
+            @break
+
         @default
             <span style="font-size:0.65rem;font-weight:700;color:#475569;">{{ strtoupper($locale) }}</span>
     @endswitch

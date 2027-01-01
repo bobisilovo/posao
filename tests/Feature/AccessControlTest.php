@@ -58,17 +58,28 @@ test('user policy enforces the role matrix', function () {
         ->and(Gate::forUser($user)->allows('delete', $sameInstitutionUser))->toBeFalse();
 });
 
-test('institution policy is restricted to super admins and blocks deleting institutions with users', function () {
+test('institution policy lets staff manage their own institution and blocks deleting institutions with users', function () {
     $institution = Institution::factory()->create();
+    $otherInstitution = Institution::factory()->create();
     $emptyInstitution = Institution::factory()->create();
     $superAdmin = User::factory()->superAdmin()->create();
     $admin = User::factory()->admin($institution)->create();
+    $director = User::factory()->director($institution)->create();
+    $employee = User::factory()->employee($institution)->create();
 
     expect(Gate::forUser($superAdmin)->allows('viewAny', Institution::class))->toBeTrue()
         ->and(Gate::forUser($superAdmin)->allows('delete', $institution))->toBeFalse()
         ->and(Gate::forUser($superAdmin)->allows('delete', $emptyInstitution))->toBeTrue()
-        ->and(Gate::forUser($admin)->allows('viewAny', Institution::class))->toBeFalse()
-        ->and(Gate::forUser($admin)->allows('create', Institution::class))->toBeFalse();
+        ->and(Gate::forUser($admin)->allows('viewAny', Institution::class))->toBeTrue()
+        ->and(Gate::forUser($admin)->allows('view', $institution))->toBeTrue()
+        ->and(Gate::forUser($admin)->allows('update', $institution))->toBeTrue()
+        ->and(Gate::forUser($admin)->allows('view', $otherInstitution))->toBeFalse()
+        ->and(Gate::forUser($admin)->allows('update', $otherInstitution))->toBeFalse()
+        ->and(Gate::forUser($admin)->allows('create', Institution::class))->toBeFalse()
+        ->and(Gate::forUser($admin)->allows('delete', $emptyInstitution))->toBeFalse()
+        ->and(Gate::forUser($director)->allows('update', $institution))->toBeTrue()
+        ->and(Gate::forUser($director)->allows('create', Institution::class))->toBeFalse()
+        ->and(Gate::forUser($employee)->allows('viewAny', Institution::class))->toBeFalse();
 });
 
 test('visibleTo scope isolates users by institution', function () {

@@ -31,9 +31,10 @@ test('employee home shows only the arrival button until starting an arrival', fu
         ->assertOk()
         ->assertSee(__('messages.work.start_title'))
         ->assertSee('name="arrived_with"', false)
-        ->assertSee('name="street_offset"', false)
-        ->assertSee('name="number_offset"', false)
-        ->assertSee('data-work-arrival-form', false);
+        ->assertSee('name="selected_address"', false)
+        ->assertSee('name="location_confirmed"', false)
+        ->assertSee('data-work-arrival-form', false)
+        ->assertSee('data-check-url', false);
 });
 
 test('staff home does not show the employee work dashboard', function () {
@@ -47,8 +48,12 @@ test('staff home does not show the employee work dashboard', function () {
         ->assertDontSee(__('messages.work.actions.arrived'));
 });
 
-test('employee arrival is stored as pending with adjusted coordinates', function () {
-    $institution = Institution::factory()->create();
+test('employee arrival inside the radius is stored as pending with location metadata', function () {
+    $institution = Institution::factory()->create([
+        'latitude' => 44.8123456,
+        'longitude' => 20.4612345,
+        'radius_meters' => 15,
+    ]);
     $employee = User::factory()->employee($institution)->create();
 
     $response = $this->actingAs($employee)->post(route('work.store'), [
@@ -57,8 +62,6 @@ test('employee arrival is stored as pending with adjusted coordinates', function
         'detected_latitude' => 44.8123456,
         'detected_longitude' => 20.4612345,
         'location_accuracy' => 12.5,
-        'street_offset' => 1,
-        'number_offset' => -3,
         'location_confirmed' => '1',
     ]);
 
@@ -66,7 +69,6 @@ test('employee arrival is stored as pending with adjusted coordinates', function
         ->assertSessionHas('status', __('messages.work.flash.arrived'));
 
     $session = WorkSession::query()->sole();
-    $expected = LocationAdjuster::adjust(44.8123456, 20.4612345, 1, -3);
 
     expect($session->user_id)->toBe($employee->id)
         ->and($session->institution_id)->toBe($institution->id)
@@ -76,12 +78,12 @@ test('employee arrival is stored as pending with adjusted coordinates', function
         ->and($session->arrived_alone)->toBeFalse()
         ->and((float) $session->detected_latitude)->toBe(44.8123456)
         ->and((float) $session->detected_longitude)->toBe(20.4612345)
-        ->and((float) $session->latitude)->toBe($expected['latitude'])
-        ->and((float) $session->longitude)->toBe($expected['longitude'])
+        ->and((float) $session->latitude)->toBe(44.8123456)
+        ->and((float) $session->longitude)->toBe(20.4612345)
         ->and($session->location_accuracy)->toBe(12.5)
-        ->and($session->street_offset)->toBe(1)
-        ->and($session->number_offset)->toBe(-3)
-        ->and($session->location_adjusted)->toBeTrue()
+        ->and((float) $session->distance_meters)->toBe(0.0)
+        ->and($session->workplace_radius_meters)->toBe(15)
+        ->and($session->location_adjusted)->toBeFalse()
         ->and($session->arrived_at)->not->toBeNull();
 
     $this->actingAs($employee)
@@ -95,70 +97,83 @@ test('employee arrival is stored as pending with adjusted coordinates', function
         ->assertSee(__('messages.work.location.accuracy', ['meters' => '12.5']));
 });
 
-test('employee can submit a manual address and house number when geolocation fails', function () {
-    $institution = Institution::factory()->create();
-    $employee = User::factory()->employee($institution)->create();
-
-    $this->actingAs($employee)->post(route('work.store'), [
-        'location_mode' => 'manual',
-        'arrived_alone' => '1',
-        'manual_street' => 'Кнез Михаилова',
-        'manual_house_number' => '12A',
-    ])->assertRedirect(route('home'))
-        ->assertSessionHas('status', __('messages.work.flash.arrived'));
-
-    $session = WorkSession::query()->sole();
-
-    expect($session->approval_status)->toBe(WorkSessionStatus::Pending)
-        ->and($session->activity_status)->toBe(WorkActivityStatus::Working)
-        ->and($session->detected_latitude)->toBeNull()
-        ->and($session->detected_longitude)->toBeNull()
-        ->and($session->latitude)->toBeNull()
-        ->and($session->longitude)->toBeNull()
-        ->and($session->manual_street)->toBe(Transliteration::toLatin('Кнез Михаилова'))
-        ->and($session->manual_house_number)->toBe('12A')
-        ->and($session->usesManualLocation())->toBeTrue();
-
-    $this->actingAs($employee)
-        ->get(route('home'))
-        ->assertOk()
-        ->assertSee(__('messages.work.location.manual_summary', [
-            'address' => trim(Transliteration::forLocale($session->manual_street).' '.$session->manual_house_number),
-        ]));
-});
-
-test('manual location requires both street and house number without requiring coordinates', function () {
-    $institution = Institution::factory()->create();
+test('arrival outside the workplace radius is blocked on the server', function () {
+    $institution = Institution::factory()->create([
+        'latitude' => 44.8123456,
+        'longitude' => 20.4612345,
+        'radius_meters' => 15,
+    ]);
     $employee = User::factory()->employee($institution)->create();
 
     $this->actingAs($employee)
         ->from(route('home', ['start' => 1]))
         ->post(route('work.store'), [
-            'location_mode' => 'manual',
             'arrived_alone' => '1',
-            'manual_street' => '',
-            'manual_house_number' => '',
+            'detected_latitude' => 44.82,
+            'detected_longitude' => 20.47,
+            'location_accuracy' => 5,
+            'location_confirmed' => '1',
         ])
         ->assertRedirect(route('home', ['start' => 1]))
-        ->assertSessionHasErrors(['manual_street', 'manual_house_number']);
+        ->assertSessionHasErrors(['location']);
 
-    expect(session('errors')->has('detected_latitude'))->toBeFalse()
-        ->and(session('errors')->has('detected_longitude'))->toBeFalse()
-        ->and(session('errors')->has('location_confirmed'))->toBeFalse()
-        ->and(WorkSession::query()->count())->toBe(0);
+    expect(WorkSession::query()->count())->toBe(0);
+});
+
+test('arrival just outside the radius is allowed when gps accuracy tolerance covers it', function () {
+    $institution = Institution::factory()->create([
+        'latitude' => 44.8123456,
+        'longitude' => 20.4612345,
+        'radius_meters' => 15,
+    ]);
+    $employee = User::factory()->employee($institution)->create();
+
+    // ~30 m north of the workplace with 20 m accuracy: allowed = 15 + 20 = 35 m.
+    $this->actingAs($employee)->post(route('work.store'), [
+        'arrived_alone' => '1',
+        'detected_latitude' => 44.8126156,
+        'detected_longitude' => 20.4612345,
+        'location_accuracy' => 20,
+        'location_confirmed' => '1',
+    ])->assertRedirect(route('home'))
+        ->assertSessionHas('status', __('messages.work.flash.arrived'));
+
+    expect(WorkSession::query()->count())->toBe(1);
+});
+
+test('arrival tolerance is capped at 25 meters of gps accuracy', function () {
+    $institution = Institution::factory()->create([
+        'latitude' => 44.8123456,
+        'longitude' => 20.4612345,
+        'radius_meters' => 15,
+    ]);
+    $employee = User::factory()->employee($institution)->create();
+
+    // ~55 m north; accuracy 100 m is capped at 25 m, so allowed is 40 m.
+    $this->actingAs($employee)->post(route('work.store'), [
+        'arrived_alone' => '1',
+        'detected_latitude' => 44.8128406,
+        'detected_longitude' => 20.4612345,
+        'location_accuracy' => 100,
+        'location_confirmed' => '1',
+    ])->assertSessionHasErrors(['location']);
+
+    expect(WorkSession::query()->count())->toBe(0);
 });
 
 test('employee can arrive alone without entering a companion', function () {
-    $institution = Institution::factory()->create();
+    $institution = Institution::factory()->create([
+        'latitude' => 44.8123456,
+        'longitude' => 20.4612345,
+        'radius_meters' => 15,
+    ]);
     $employee = User::factory()->employee($institution)->create();
 
     $this->actingAs($employee)->post(route('work.store'), [
         'arrived_alone' => '1',
-        'detected_latitude' => 44.8,
-        'detected_longitude' => 20.4,
+        'detected_latitude' => 44.8123456,
+        'detected_longitude' => 20.4612345,
         'location_accuracy' => 8,
-        'street_offset' => 0,
-        'number_offset' => 0,
         'location_confirmed' => '1',
     ])->assertRedirect(route('home'));
 
@@ -170,7 +185,11 @@ test('employee can arrive alone without entering a companion', function () {
 });
 
 test('arrival requires a companion or alone flag and a confirmed location', function () {
-    $institution = Institution::factory()->create();
+    $institution = Institution::factory()->create([
+        'latitude' => 44.8123456,
+        'longitude' => 20.4612345,
+        'radius_meters' => 15,
+    ]);
     $employee = User::factory()->employee($institution)->create();
 
     $this->actingAs($employee)
@@ -183,17 +202,22 @@ test('arrival requires a companion or alone flag and a confirmed location', func
         ->assertRedirect(route('home', ['start' => 1]))
         ->assertSessionHasErrors(['arrived_with', 'detected_latitude', 'detected_longitude', 'location_confirmed']);
 
-    $this->actingAs($employee)
-        ->from(route('home', ['start' => 1]))
-        ->post(route('work.store'), [
-            'arrived_alone' => '1',
-            'detected_latitude' => 44.8,
-            'detected_longitude' => 20.4,
-            'street_offset' => 3,
-            'number_offset' => 11,
-            'location_confirmed' => '1',
-        ])
-        ->assertSessionHasErrors(['street_offset', 'number_offset']);
+    expect(WorkSession::query()->count())->toBe(0);
+});
+
+test('arrival requires institution workplace location to be configured', function () {
+    $institution = Institution::factory()->create([
+        'latitude' => null,
+        'longitude' => null,
+    ]);
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($employee)->post(route('work.store'), [
+        'arrived_alone' => '1',
+        'detected_latitude' => 44.8123456,
+        'detected_longitude' => 20.4612345,
+        'location_confirmed' => '1',
+    ])->assertSessionHasErrors(['location']);
 
     expect(WorkSession::query()->count())->toBe(0);
 });
@@ -208,8 +232,8 @@ test('non-employees cannot create work sessions', function () {
     ] as $actor) {
         $this->actingAs($actor)->post(route('work.store'), [
             'arrived_alone' => '1',
-            'detected_latitude' => 44.8,
-            'detected_longitude' => 20.4,
+            'detected_latitude' => 44.8123456,
+            'detected_longitude' => 20.4612345,
             'location_confirmed' => '1',
         ])->assertForbidden();
     }
@@ -224,8 +248,8 @@ test('employee cannot start another arrival while an active session exists', fun
 
     $this->actingAs($employee)->post(route('work.store'), [
         'arrived_alone' => '1',
-        'detected_latitude' => 44.8,
-        'detected_longitude' => 20.4,
+        'detected_latitude' => 44.8123456,
+        'detected_longitude' => 20.4612345,
         'location_confirmed' => '1',
     ])->assertRedirect(route('home'))
         ->assertSessionHas('error', __('messages.work.errors.already_active'));
@@ -379,8 +403,8 @@ test('rejected arrival shows its reason and allows a new arrival', function () {
 
     $this->actingAs($employee)->post(route('work.store'), [
         'arrived_alone' => '1',
-        'detected_latitude' => 44.8,
-        'detected_longitude' => 20.4,
+        'detected_latitude' => 44.8123456,
+        'detected_longitude' => 20.4612345,
         'location_confirmed' => '1',
     ])->assertRedirect(route('home'));
 

@@ -38,6 +38,17 @@ class InstitutionsTable
                     ->copyable()
                     ->placeholder('-')
                     ->toggleable(),
+                TextColumn::make('radius_meters')
+                    ->label(__('admin.institutions.fields.radius_meters'))
+                    ->suffix(' m')
+                    ->sortable(),
+                TextColumn::make('latitude')
+                    ->label(__('admin.institutions.fields.location'))
+                    ->getStateUsing(fn ($record): ?string => $record->hasLocation()
+                        ? number_format((float) $record->latitude, 6).', '.number_format((float) $record->longitude, 6)
+                        : null)
+                    ->placeholder('-')
+                    ->toggleable(),
                 TextColumn::make('users_count')
                     ->label(__('admin.institutions.fields.users_count'))
                     ->numeric()

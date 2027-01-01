@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Absence;
 use App\Models\Institution;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\WorkSession;
+use App\Models\WorkSite;
 use App\Notifications\FilamentResetPasswordNotification;
 use App\Observers\ActivityObserver;
 use Filament\Auth\Notifications\ResetPassword as FilamentResetPasswordNotificationContract;
@@ -50,5 +53,8 @@ class AppServiceProvider extends ServiceProvider
         User::observe(ActivityObserver::class);
         Institution::observe(ActivityObserver::class);
         WorkSession::observe(ActivityObserver::class);
+        WorkSite::observe(ActivityObserver::class);
+        Absence::observe(ActivityObserver::class);
+        Task::observe(ActivityObserver::class);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\WorkSessions\Schemas;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\WorkSession;
+use App\Support\GeoDistance;
 use App\Support\Transliteration;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -46,13 +47,54 @@ class WorkSessionInfolist
                             ->placeholder('-'),
                         TextEntry::make('arrived_with_label')
                             ->label(__('admin.work_sessions.fields.arrived_with'))
-                            ->getStateUsing(fn (WorkSession $record): string => $record->arrived_alone
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->arrived_alone
                                 ? __('admin.work_sessions.alone')
-                                : Transliteration::forLocale($record->arrived_with))
+                                : Transliteration::forLocale($record->arrivedWithSummary() ?? ''))
                             ->placeholder('-'),
                         TextEntry::make('elapsed')
                             ->label(__('admin.work_sessions.fields.elapsed'))
                             ->getStateUsing(fn (WorkSession $record): string => self::formatDuration($record->elapsedSeconds())),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+
+                Section::make(__('admin.work_sessions.hours_section'))
+                    ->schema([
+                        TextEntry::make('working_time')
+                            ->label(__('admin.work_sessions.fields.working_time'))
+                            ->getStateUsing(fn (WorkSession $record): string => self::formatDuration($record->workingSeconds())),
+                        TextEntry::make('break_time')
+                            ->label(__('admin.work_sessions.fields.break_time'))
+                            ->getStateUsing(fn (WorkSession $record): string => self::formatDuration($record->breakSeconds()))
+                            ->color('warning'),
+                        TextEntry::make('errand_time')
+                            ->label(__('admin.work_sessions.fields.errand_time'))
+                            ->getStateUsing(fn (WorkSession $record): string => self::formatDuration($record->errandSeconds()))
+                            ->color('info'),
+                        TextEntry::make('recognized_hours')
+                            ->label(__('admin.work_sessions.fields.recognized_hours'))
+                            ->getStateUsing(fn (WorkSession $record): string => number_format($record->recognizedHours(), 2).' h')
+                            ->badge()
+                            ->color(fn (WorkSession $record): string => $record->isOvertime()
+                                ? 'danger'
+                                : ($record->hasManualHours() ? 'warning' : 'success')),
+                        TextEntry::make('manual_hours_note')
+                            ->label(__('admin.work_sessions.fields.hours_note'))
+                            ->placeholder('-')
+                            ->columnSpanFull()
+                            ->visible(fn (WorkSession $record): bool => $record->hasManualHours()),
+                        TextEntry::make('hours_adjusted_by')
+                            ->label(__('admin.work_sessions.fields.hours_adjusted_by'))
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->hoursAdjustedBy?->full_name === null
+                                ? null
+                                : Transliteration::forLocale($record->hoursAdjustedBy->full_name))
+                            ->placeholder('-')
+                            ->visible(fn (WorkSession $record): bool => $record->hasManualHours()),
+                        TextEntry::make('hours_adjusted_at')
+                            ->label(__('admin.work_sessions.fields.hours_adjusted_at'))
+                            ->dateTime('d.m.Y H:i')
+                            ->placeholder('-')
+                            ->visible(fn (WorkSession $record): bool => $record->hasManualHours()),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),
@@ -87,16 +129,54 @@ class WorkSessionInfolist
                             ->label(__('admin.work_sessions.fields.location_accuracy'))
                             ->getStateUsing(fn (WorkSession $record): ?string => $record->accuracyLabel())
                             ->placeholder('-'),
+                        TextEntry::make('detected_address')
+                            ->label(__('admin.work_sessions.fields.detected_address'))
+                            ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
+                            ->placeholder('-'),
+                        TextEntry::make('selected_address')
+                            ->label(__('admin.work_sessions.fields.selected_address'))
+                            ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
+                            ->placeholder('-'),
+                        TextEntry::make('distance_meters')
+                            ->label(__('admin.work_sessions.fields.distance_meters'))
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->distance_meters === null
+                                ? null
+                                : GeoDistance::format((float) $record->distance_meters))
+                            ->placeholder('-'),
+                        TextEntry::make('selected_distance_meters')
+                            ->label(__('admin.work_sessions.fields.selected_distance_meters'))
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->selected_distance_meters === null
+                                ? null
+                                : GeoDistance::format((float) $record->selected_distance_meters))
+                            ->placeholder('-'),
+                        TextEntry::make('work_site_name')
+                            ->label(__('admin.work_sessions.fields.work_site'))
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->workSiteNameLabel())
+                            ->placeholder('-'),
+                        TextEntry::make('workplace_radius_meters')
+                            ->label(__('admin.work_sessions.fields.workplace_radius_meters'))
+                            ->suffix(' m')
+                            ->placeholder('-'),
                         TextEntry::make('location_adjustment')
                             ->label(__('admin.work_sessions.fields.location_adjustment'))
-                            ->getStateUsing(fn (WorkSession $record): string => $record->usesManualLocation()
-                                ? __('admin.work_sessions.manual_location')
-                                : ($record->location_adjusted
-                                    ? __('admin.work_sessions.location_adjusted_values', [
+                            ->getStateUsing(function (WorkSession $record): string {
+                                if ($record->usesManualLocation()) {
+                                    return __('admin.work_sessions.manual_location');
+                                }
+
+                                if ($record->usesAddressCorrection()) {
+                                    return $record->selectedAddressLabel() ?? __('admin.work_sessions.location_exact');
+                                }
+
+                                if ($record->location_adjusted) {
+                                    return __('admin.work_sessions.location_adjusted_values', [
                                         'streets' => $record->street_offset,
                                         'numbers' => $record->number_offset,
-                                    ])
-                                    : __('admin.work_sessions.location_exact'))),
+                                    ]);
+                                }
+
+                                return __('admin.work_sessions.location_exact');
+                            }),
                         TextEntry::make('manual_street')
                             ->label(__('admin.work_sessions.fields.manual_address'))
                             ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Transliteration::forLocale($state))
@@ -134,6 +214,26 @@ class WorkSessionInfolist
                             ->label(__('admin.work_sessions.fields.rejection_reason'))
                             ->placeholder('-')
                             ->columnSpanFull(),
+                        TextEntry::make('copied_by')
+                            ->label(__('admin.work_sessions.fields.copied_by'))
+                            ->getStateUsing(fn (WorkSession $record): ?string => $record->copiedBy?->full_name === null
+                                ? null
+                                : Transliteration::forLocale($record->copiedBy->full_name))
+                            ->placeholder('-'),
+                        TextEntry::make('source_work_session_id')
+                            ->label(__('admin.work_sessions.fields.copied_from'))
+                            ->getStateUsing(function (WorkSession $record): ?string {
+                                $source = $record->sourceWorkSession;
+
+                                if ($source === null) {
+                                    return null;
+                                }
+
+                                $employee = $source->user?->full_name;
+
+                                return Transliteration::forLocale(trim(($employee ?? '-').' · '.$source->arrived_at?->format('d.m.Y H:i')));
+                            })
+                            ->placeholder('-'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

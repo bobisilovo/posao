@@ -1,0 +1,15 @@
+{
+  "appId": "com.tvojadomena.posao",
+  "appName": "Posao",
+  "webDir": "www",
+  "server": {
+    "url": "https://posao.dev.kuca/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}

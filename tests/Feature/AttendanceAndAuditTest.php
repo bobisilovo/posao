@@ -147,10 +147,13 @@ test('monthly attendance matrix shows D and N per employee and day for the selec
     $boris = collect($matrix['rows'])->firstWhere('first_name', Transliteration::forLocale('Boris'));
 
     expect($ana['rb'])->toBe(1)
-        ->and($ana['days'][3])->toBe(__('admin.attendance.worked'))
-        ->and($ana['days'][4])->toBe(__('admin.attendance.not_worked'))
-        ->and($ana['days'][5])->toBe(__('admin.attendance.not_worked'))
-        ->and($boris['days'][28])->toBe(__('admin.attendance.worked'));
+        ->and($ana['days'][3]['worked'])->toBeTrue()
+        ->and($ana['days'][3]['label'])->not->toBe('0')
+        ->and($ana['days'][4]['worked'])->toBeFalse()
+        ->and($ana['days'][4]['label'])->toBe('0')
+        ->and($ana['days'][5]['worked'])->toBeFalse()
+        ->and($boris['days'][28]['worked'])->toBeTrue()
+        ->and($ana['total_label'])->not->toBe('');
 
     $component
         ->call('previousMonth')

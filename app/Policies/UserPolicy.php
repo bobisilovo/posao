@@ -33,15 +33,21 @@ class UserPolicy
             return true;
         }
 
-        if ($actor->role !== UserRole::Admin) {
-            return false;
+        if ($actor->role === UserRole::Admin) {
+            if ($actor->is($target)) {
+                return true;
+            }
+
+            return $target->role !== UserRole::SuperAdmin && $this->sharesInstitution($actor, $target);
         }
 
-        if ($actor->is($target)) {
-            return true;
+        // Directors may maintain employee accounts in their own company.
+        if ($actor->role === UserRole::Director) {
+            return $target->role === UserRole::Employee
+                && $this->sharesInstitution($actor, $target);
         }
 
-        return $target->role !== UserRole::SuperAdmin && $this->sharesInstitution($actor, $target);
+        return false;
     }
 
     public function delete(User $actor, User $target): bool

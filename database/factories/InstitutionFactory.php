@@ -20,7 +20,10 @@ class InstitutionFactory extends Factory
         return [
             'name' => fake()->company(),
             'address' => fake()->address(),
-            'phone' => fake()->phoneNumber(),
+            'latitude' => 44.8123456,
+            'longitude' => 20.4612345,
+            'radius_meters' => 15,
+            'phone' => '+381 60 '.fake()->numerify('### ####'),
             'email' => fake()->safeEmail(),
         ];
     }

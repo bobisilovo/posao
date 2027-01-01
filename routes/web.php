@@ -1,13 +1,21 @@
 <?php
 
+use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\Auth\AdminAuthenticatedSessionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\EmployeeSearchController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\MoreController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\WorkLocationController;
 use App\Http\Controllers\WorkSessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,4 +56,24 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/work/arrive', [WorkSessionController::class, 'store'])->name('work.store');
     Route::patch('/work/sessions/{workSession}/activity', [WorkSessionController::class, 'updateActivity'])->name('work.activity');
+    Route::post('/work/location/check', [WorkLocationController::class, 'check'])->name('work.location.check');
+    Route::post('/work/location/address', [WorkLocationController::class, 'checkAddress'])->name('work.location.address');
+    Route::get('/employees/search', EmployeeSearchController::class)->name('employees.search');
+
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
+
+    Route::get('/absences', [AbsenceController::class, 'index'])->name('absences.index');
+    Route::get('/absences/create/{type}', [AbsenceController::class, 'create'])->name('absences.create');
+    Route::post('/absences', [AbsenceController::class, 'store'])->name('absences.store');
+    Route::get('/absences/{absence}/certificate', [AbsenceController::class, 'certificate'])->name('absences.certificate');
+
+    Route::get('/report', [MonthlyReportController::class, 'index'])->name('report.index');
+    Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
+
+    Route::get('/more', [MoreController::class, 'index'])->name('more.index');
+    Route::get('/more/pin', [MoreController::class, 'pin'])->name('more.pin');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
 });

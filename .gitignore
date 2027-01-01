@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+/info.ini
 .env
 .env.backup
 .env.production
@@ -14,6 +15,10 @@
 /.zed
 /auth.json
 /node_modules
+/mobile/*/node_modules
+/mobile/*/ios/App/App/public
+/mobile/*/ios/App/App/capacitor.config.json
+/mobile/*/android/local.properties
 /public/build
 /public/css/filament
 /public/fonts-manifest.dev.json
