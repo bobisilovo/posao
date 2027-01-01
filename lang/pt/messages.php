@@ -164,6 +164,7 @@ return [
             'within_radius' => 'Está dentro do raio do local de trabalho.',
             'outside_radius' => 'Não está dentro do raio do local de trabalho: está a :distance m e a distância permitida é de :allowed m. Introduza a morada manualmente para verificação.',
             'institution_not_configured' => 'A sua empresa ainda não tem uma localização de local de trabalho configurada. Contacte o seu administrador.',
+            'address_unavailable_manual' => 'A verificação de morada está temporariamente indisponível. A morada introduzida será guardada e verificada pela equipa.',
             'address_not_found' => 'Não foi possível verificar a morada. Verifique a ortografia e tente novamente.',
             'address_required' => 'Introduza uma morada para verificar.',
             'address_outside_radius' => 'A morada está a :distance m do local de trabalho e a distância permitida é de :allowed m.',

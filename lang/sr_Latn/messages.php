@@ -164,6 +164,7 @@ return [
             'within_radius' => 'Nalazite se u okviru radijusa radnog mesta.',
             'outside_radius' => 'Niste u radijusu radnog mesta: udaljeni ste :distance m, a dozvoljeno je :allowed m. Unesite adresu ručno za proveru.',
             'institution_not_configured' => 'Vaša firma još nije podesila lokaciju radnog mesta. Obratite se administratoru.',
+            'address_unavailable_manual' => 'Provera adrese trenutno nije dostupna. Uneta adresa će biti sačuvana i zaposleni će je naknadno proveriti.',
             'address_not_found' => 'Adresa nije mogla da se proveri. Proverite pravopis i pokušajte ponovo.',
             'address_required' => 'Unesite adresu za proveru.',
             'address_outside_radius' => 'Adresa je :distance m od radnog mesta, a dozvoljena udaljenost je :allowed m.',

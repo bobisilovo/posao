@@ -725,6 +725,15 @@ const initWorkArrivalForm = () => {
                     return;
                 }
 
+                if (!data.verified && (data.reason === 'geocode_unavailable' || data.manual_allowed)) {
+                    setResult(
+                        data.message ?? translations.manualAddressRecorded ?? replaceToken(translations.confirmDetected, '__ADDRESS__', address),
+                        'slate',
+                    );
+                    confirmAddress(address);
+                    return;
+                }
+
                 setResult(data.message ?? translations.addressNotFound ?? '', 'error');
             })
             .catch(() => {

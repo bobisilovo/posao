@@ -164,6 +164,7 @@ return [
             'within_radius' => 'You are within the workplace radius.',
             'outside_radius' => 'You are not within the workplace radius: you are :distance m away, and the allowed distance is :allowed m. Enter the address manually for verification.',
             'institution_not_configured' => 'Your company does not have a workplace location configured yet. Contact your administrator.',
+            'address_unavailable_manual' => 'Address verification is temporarily unavailable. The entered address will be saved and checked by staff.',
             'address_not_found' => 'The address could not be verified. Check the spelling and try again.',
             'address_required' => 'Enter an address to verify.',
             'address_outside_radius' => 'The address is :distance m from the workplace, and the allowed distance is :allowed m.',

@@ -298,3 +298,57 @@ test('location endpoints are forbidden for non-employees', function () {
         ->postJson(route('work.location.address'), ['address' => 'Knez Mihailova 12'])
         ->assertForbidden();
 });
+
+test('address endpoint allows manual recording when google geocoding is denied or unavailable', function () {
+    config()->set('services.google_maps.key', 'test-key');
+
+    Http::fake(fn (Request $request) => Http::response([
+        'status' => 'REQUEST_DENIED',
+        'error_message' => 'You must enable Billing.',
+    ], 200));
+
+    $institution = workplaceInstitution();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($employee)
+        ->postJson(route('work.location.address'), [
+            'address' => 'Knez Mihailova 12',
+            'accuracy' => 10,
+        ])
+        ->assertOk()
+        ->assertJson([
+            'verified' => false,
+            'reason' => 'geocode_unavailable',
+            'manual_allowed' => true,
+        ]);
+});
+
+test('arrival stores a manually typed address as pending when google geocoding is unavailable', function () {
+    config()->set('services.google_maps.key', 'test-key');
+
+    Http::fake(fn (Request $request) => Http::response([
+        'status' => 'REQUEST_DENIED',
+        'error_message' => 'You must enable Billing.',
+    ], 200));
+
+    $institution = workplaceInstitution();
+    $employee = User::factory()->employee($institution)->create();
+
+    $this->actingAs($employee)->post(route('work.store'), [
+        'arrived_alone' => '1',
+        'detected_latitude' => 44.8123456,
+        'detected_longitude' => 20.4612345,
+        'location_accuracy' => 10,
+        'selected_address' => 'Knez Mihailova 12',
+        'location_confirmed' => '1',
+    ])->assertRedirect(route('home'))
+        ->assertSessionHasNoErrors();
+
+    $session = WorkSession::query()->sole();
+
+    expect($session->approval_status)->toBe(WorkSessionStatus::Pending)
+        ->and($session->selected_address)->toBe('Knez Mihailova 12')
+        ->and($session->selected_latitude)->toBeNull()
+        ->and($session->location_adjusted)->toBeTrue()
+        ->and((float) $session->detected_latitude)->toBe(44.8123456);
+});

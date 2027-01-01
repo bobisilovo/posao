@@ -135,7 +135,15 @@ class WorkArrivalLocationService
         $geocoded = $this->maps->geocodeAddress($address, locale: $locale);
 
         if ($geocoded === null) {
-            return [...$base, 'reason' => 'geocode_failed', 'message' => __('messages.work.location.address_not_found')];
+            // The provider can be unavailable (missing billing, network or
+            // quota) or the address may simply be unknown. The typed address
+            // is still recorded and staff review the pending arrival.
+            return [
+                ...$base,
+                'reason' => 'geocode_unavailable',
+                'manual_allowed' => true,
+                'message' => __('messages.work.location.address_unavailable_manual'),
+            ];
         }
 
         $candidates = $this->candidateSites($institution);

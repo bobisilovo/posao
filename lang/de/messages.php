@@ -164,6 +164,7 @@ return [
             'within_radius' => 'Sie befinden sich innerhalb des Radius des Arbeitsplatzes.',
             'outside_radius' => 'Sie befinden sich nicht im Radius des Arbeitsplatzes: Sie sind :distance m entfernt, zulässig sind :allowed m. Geben Sie die Adresse zur Prüfung manuell ein.',
             'institution_not_configured' => 'Für Ihr Unternehmen ist noch kein Standort des Arbeitsplatzes konfiguriert. Wenden Sie sich an Ihren Administrator.',
+            'address_unavailable_manual' => 'Die Adressprüfung ist vorübergehend nicht verfügbar. Die eingegebene Adresse wird gespeichert und vom Team geprüft.',
             'address_not_found' => 'Die Adresse konnte nicht überprüft werden. Prüfen Sie die Schreibweise und versuchen Sie es erneut.',
             'address_required' => 'Geben Sie eine Adresse zur Überprüfung ein.',
             'address_outside_radius' => 'Die Adresse ist :distance m vom Arbeitsplatz entfernt, die zulässige Entfernung beträgt :allowed m.',

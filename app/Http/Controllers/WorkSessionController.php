@@ -98,7 +98,7 @@ class WorkSessionController extends Controller
                     $workSiteName = null;
                     $verificationRadius = null;
                 }
-            } elseif ($verification['reason'] === 'not_configured') {
+            } elseif (in_array($verification['reason'], ['not_configured', 'geocode_unavailable'], true)) {
                 $selectedAddress = $selectedInput;
                 $selectedLatitude = null;
                 $selectedLongitude = null;

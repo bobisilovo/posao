@@ -164,6 +164,7 @@ return [
             'within_radius' => 'Vous êtes dans le rayon du lieu de travail.',
             'outside_radius' => 'Vous n’êtes pas dans le rayon du lieu de travail : vous êtes à :distance m et la distance autorisée est de :allowed m. Saisissez l’adresse manuellement pour vérification.',
             'institution_not_configured' => 'Votre entreprise n’a pas encore configuré l’emplacement du lieu de travail. Contactez votre administrateur.',
+            'address_unavailable_manual' => 'La vérification d’adresse est momentanément indisponible. L’adresse saisie sera enregistrée puis vérifiée par l’équipe.',
             'address_not_found' => 'L’adresse n’a pas pu être vérifiée. Vérifiez l’orthographe et réessayez.',
             'address_required' => 'Saisissez une adresse à vérifier.',
             'address_outside_radius' => 'L’adresse se trouve à :distance m du lieu de travail et la distance autorisée est de :allowed m.',
